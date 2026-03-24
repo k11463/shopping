@@ -2,15 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Factories\HasFactory; // DatabaseSeeder生成seed用
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     protected $fillable = [
-        'name',
         'email',
         'password',
-        'role'
     ];
 
     protected $hidden = [
