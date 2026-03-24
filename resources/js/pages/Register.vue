@@ -127,6 +127,7 @@
 import { reactive, ref } from "vue";
 import SiteName from "../components/SiteName.vue";
 import axios from "axios";
+import router from "../router/index";
 
 const form = reactive({
     email: "",
@@ -170,9 +171,9 @@ const HandleRegister = async () => {
         if (!AuthLogic()) return;
         console.log(form);
         const res = await axios.post("api/register", form);
-        console.log("註冊成功", res.data);
-        // 登入成功
+        localStorage.setItem("AUTH_TOKEN", res.data.access_token);
         ClearErrMsg();
+        router.push("/");
     } catch (err) {
         if (err.response && err.response.status === 422) {
             errorMessage.value = Object.values(err.response.data.errors)

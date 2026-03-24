@@ -42,14 +42,22 @@ class AuthController extends Controller
 
         $user = User::create([
             'email' => $req->email,
-            'password' => Hash::make($req->password)
+            'password' => Hash::make($req->password),
+            "email_verified_at" => now()
         ]);
+
+        // 建立使用者權限 (預設買家)
+        $user->roles()->attach(1);
+
+        $token = $user->createToken('auth_token')->plainTextToken;
 
         // 驗證完馬上刪掉，排除資安隱患 (如果不刪掉10分內還沒到期只要對方手上有email+code就可以重複修改密碼+敏感訊息)
         $check->delete();
 
         return response()->json([
             'message' => '註冊成功',
+            'access_token' => $token,
+            'token_type' => 'Bearer',
             'user' => $user
         ], 201);
     }

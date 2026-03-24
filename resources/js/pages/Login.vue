@@ -81,7 +81,7 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import SiteName from "../components/SiteName.vue";
 
 const email = ref("");

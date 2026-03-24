@@ -95,7 +95,6 @@ const loading = ref(true);
 const searchStore = useSearchStore();
 
 onMounted(async () => {
-    console.log("當前變數內容:", import.meta.env.VITE_APP_NAME);
     try {
         const response = await axios.get("/api/products");
         products.value = response.data;

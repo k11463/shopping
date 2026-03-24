@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('name')->default('新羊毛');
             $table->string('email')->unique();
-            $table->string('role')->default('buyer'); // 預設是買家，可填 seller, admin
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
