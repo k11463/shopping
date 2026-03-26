@@ -6,7 +6,7 @@ use App\Models\User;
 use App\Models\VerificationCode;
 use App\Http\Controllers\Controller;
 use App\Mail\SendVerificationCode;
-use Illuminate\Auth\Events\Registered;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -16,6 +16,7 @@ class AuthController extends Controller
 {
     public function Register(Request $req)
     {
+        // 驗證格式是否正確，不正確會回傳錯誤(例如:密碼不可為空 之類的)
         $req->validate([
             'email' => 'required|email|unique:users',
             'code' => 'required|digits:6',
@@ -78,5 +79,44 @@ class AuthController extends Controller
         Mail::to($req->email)->send(new SendVerificationCode($code));
 
         return response()->json(['message' => '驗證碼以發送']);
+    }
+
+    public function Login(Request $req)
+    {
+        $req->validate([
+            'email' => 'required|email',
+            'password' => 'required|'
+        ]);
+
+        // 同時撈user跟role的資料
+        $user = User::with('roles')->where('email', $req->email)->first();
+
+        // 如果找不到使用者(上面$user = null的狀況)以及密碼錯誤則丟錯誤回去
+        if (!$user || !Hash::check($req->password, $user->password))
+        {
+            throw ValidationException::withMessages([
+                'email' => ['帳號或密碼錯誤']
+            ]);
+        }
+
+        // 刪除舊token (雖然我沒做多裝置登入的功能但可以確保同一時間只有一個裝置登入)
+        $user->tokens()->delete();
+
+        // 生成新的token
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'access_token' => $token,
+            "token_type" => 'Bearer',
+            'user' => $user
+        ]);
+    }
+
+    public function Logout(Request $req)
+    {
+        // 刪除當前使用的token
+        $req->user()->currentAccessToken()->delete();
+
+        return response()->json(['message' => "已成功登出"]);
     }
 }

@@ -10,15 +10,28 @@
         <div class="w-full max-w-[400px]">
             <div class="space-y-4">
                 <input
-                    v-model="email"
+                    v-model="field.email"
                     type="text"
                     placeholder="手機門號或EMAIL"
                     class="block w-full px-4 py-3 border border-gray-300 rounded-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-[#bf0000] focus:border-[#bf0000] text-sm placeholder-gray-400"
                 />
+                <input
+                    v-model="field.password"
+                    type="password"
+                    placeholder="密碼"
+                    class="block w-full px-4 py-3 border border-gray-300 rounded-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-[#bf0000] focus:border-[#bf0000] text-sm placeholder-gray-400"
+                />
 
-                <p v-if="errorMessage" class="text-[#bf0000] text-xs mt-1">
-                    {{ errorMessage }}
-                </p>
+                <div class="h-6 flex items-center justify-center">
+                    <Transition name="fade">
+                        <p
+                            v-if="errorMessage"
+                            class="text-[#bf0000] text-xs font-medium text-center w-full"
+                        >
+                            {{ errorMessage }}
+                        </p>
+                    </Transition>
+                </div>
 
                 <button
                     @click="HandleSubmit"
@@ -81,14 +94,65 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, reactive, onMounted } from "vue";
 import SiteName from "../components/SiteName.vue";
+import { AuthStore } from "../store/auth";
+import axios from "axios";
+import router from "../router";
 
-const email = ref("");
+const auth = AuthStore();
+
+const field = reactive({
+    email: "",
+    password: "",
+});
 const errorMessage = ref("");
 
-const HandleSubmit = () => {
-    // 你的驗證邏輯與 API 送出點
-    console.log("提交內容:", email.value);
+const HandleSubmit = async () => {
+    try {
+        if (!NullCheck()) return;
+        const res = await axios.post("api/login", field);
+        auth.Login(res.data.user, res.data.access_token);
+        console.log("登入成功");
+        router.push("/");
+    } catch (err) {
+        if (err.response && err.response.status === 422) {
+            errorMessage.value = Object.values(err.response.data.errors)
+                .flat()
+                .join(" ");
+        } else {
+            console.log(err);
+            errorMessage.value = "系統錯誤，請稍後再試";
+        }
+    }
 };
+
+const NullCheck = () => {
+    if (field.email.trim() === "" || field.password.trim() === "") {
+        errorMessage.value = "Email或密碼為空";
+        return false;
+    }
+
+    return true;
+};
+
+onMounted(() => {
+    if (auth.token !== null) {
+        router.push("/");
+    }
+});
 </script>
+
+<style scoped>
+/* 進入（Enter）與 離開（Leave）的過程時間設定 */
+.fade-enter-active,
+.fade-leave-active {
+    transition: opacity 0.4s ease;
+}
+
+/* 進入前（From）與 離開後（To）的狀態：完全透明 */
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
+</style>

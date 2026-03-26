@@ -171,7 +171,7 @@ const HandleRegister = async () => {
         if (!AuthLogic()) return;
         console.log(form);
         const res = await axios.post("api/register", form);
-        localStorage.setItem("AUTH_TOKEN", res.data.access_token);
+        localStorage.setItem("auth_token", res.data.access_token);
         ClearErrMsg();
         router.push("/");
     } catch (err) {
