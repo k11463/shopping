@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 class VerificationCode extends Model
 {
     protected $fillable = [
-        'email',
+        'type',
+        'key',
         'code',
         'expires_at',
     ];

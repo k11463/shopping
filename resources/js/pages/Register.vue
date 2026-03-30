@@ -128,6 +128,9 @@ import { reactive, ref } from "vue";
 import SiteName from "../components/SiteName.vue";
 import axios from "axios";
 import router from "../router/index";
+import { AuthStore } from "../store/auth";
+
+const auth = AuthStore();
 
 const form = reactive({
     email: "",
@@ -143,7 +146,10 @@ const isCounting = ref(false);
 const SendVerificationCode = async () => {
     if (!EmailHandle()) return;
     try {
-        await axios.post("api/send-code", { email: form.email });
+        await axios.post("api/send-code", {
+            type: "email",
+            key: form.email,
+        });
         StartCounting();
         ClearErrMsg();
     } catch (err) {
@@ -171,7 +177,7 @@ const HandleRegister = async () => {
         if (!AuthLogic()) return;
         console.log(form);
         const res = await axios.post("api/register", form);
-        localStorage.setItem("auth_token", res.data.access_token);
+        auth.Login(res.data.user, res.data.access_token, res.data.token_type);
         ClearErrMsg();
         router.push("/");
     } catch (err) {

@@ -112,8 +112,7 @@ const HandleSubmit = async () => {
     try {
         if (!NullCheck()) return;
         const res = await axios.post("api/login", field);
-        auth.Login(res.data.user, res.data.access_token);
-        console.log("登入成功");
+        auth.Login(res.data.user, res.data.access_token, res.data.token_type);
         router.push("/");
     } catch (err) {
         if (err.response && err.response.status === 422) {

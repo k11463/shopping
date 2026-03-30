@@ -12,9 +12,13 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasApiTokens;
 
     protected $fillable = [
+        'name',
+        'nick_name',
         'email',
         'password',
-        'email_verified_at'
+        'phone',
+        'address',
+        'avatar'
     ];
 
     protected $hidden = [

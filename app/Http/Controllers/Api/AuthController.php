@@ -5,11 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Models\User;
 use App\Models\VerificationCode;
 use App\Http\Controllers\Controller;
-use App\Mail\SendVerificationCode;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
@@ -32,7 +30,8 @@ class AuthController extends Controller
         ]);
 
         // 檢查驗證碼是否存在且有效
-        $check = VerificationCode::where('email', $req->email)
+        $check = VerificationCode::where('type', 'email')
+            ->where('key', $req->email)
             ->where('code', $req->code)
             ->where('expires_at', '>', now())
             ->first();
@@ -44,7 +43,6 @@ class AuthController extends Controller
         $user = User::create([
             'email' => $req->email,
             'password' => Hash::make($req->password),
-            "email_verified_at" => now()
         ]);
 
         // 建立使用者權限 (預設買家)
@@ -56,29 +54,10 @@ class AuthController extends Controller
         $check->delete();
 
         return response()->json([
-            'message' => '註冊成功',
             'access_token' => $token,
             'token_type' => 'Bearer',
             'user' => $user
         ], 201);
-    }
-
-    public function SendCode(Request $req)
-    {
-        $req->validate(['email'=>'required|email|unique:users']);
-
-        // 我需要從000000開始的驗證碼 如果直接用rand只能從100000開始 不然會出現rand到123驗證碼只有三位數這個問題
-        $code = str_pad(rand(0, 999999), 6, '0', STR_PAD_LEFT);
-
-        // 存到資料庫 設定10分鐘過期
-        VerificationCode::updateOrCreate(
-            ['email' => $req->email],
-            ['code' => $code, 'expires_at' => now()->addMinutes(10)]
-        );
-
-        Mail::to($req->email)->send(new SendVerificationCode($code));
-
-        return response()->json(['message' => '驗證碼以發送']);
     }
 
     public function Login(Request $req)
