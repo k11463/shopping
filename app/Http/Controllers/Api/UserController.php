@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Models\VerificationCode;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpKernel\HttpCache\Store;
 
 use function PHPUnit\Framework\isNull;
 use function Symfony\Component\Clock\now;
@@ -17,18 +19,6 @@ class UserController extends Controller
     {
         $type = $req->type;
         $key = $req->key;
-
-        $lastCode = VerificationCode::where('type', $type)->where('key', $key)->first();
-
-        // diffInSeconds為計算兩個時間間格多少秒 created_at和now() < 60秒內就不給發送第二次
-        if ($lastCode && $lastCode->created_at->diffInSeconds(now()) < 60) {
-            return response()->json([
-                'errors' => ['code' => ['發送過於頻繁，請於 ' . (60 - $lastCode->created_at->diffInSeconds(now())) . ' 秒後再試']]
-            ], 422);
-        }
-
-        if ($type === 'phone' && $this->IsPhoneNumberNine($key))
-            $key = '0'.$key;
         
         $rules = [
             'email' => 'required|email|unique:users,email',
@@ -40,6 +30,9 @@ class UserController extends Controller
         ];
 
         $req->validate(['key' => $rules[$type]]);
+
+        if ($type === 'phone' && $this->IsPhoneNumberNine($key))
+            $key = '0'.$key;
 
         $check = VerificationCode::where('type', $type)->where('key', $key)->where('code', $req->code)->where('expires_at', '>', now())->first();
 
@@ -94,5 +87,31 @@ class UserController extends Controller
         return response()->json([
             'user' => $user->load('roles')
         ]);
+    }
+
+    public function UpdateAvatar(Request $req)
+    {
+        $req->validate([
+            'avatar' => 'required|image|mimes:jpeg,png,jpg|max:2048'
+        ]);
+
+        $user = Auth::user();
+
+        if ($req->hasFile('avatar')){
+            // 刪除舊頭像避免浪費空間
+            if ($user->avatar && Storage::disk('public')->exists($user->avatar)){
+                Storage::disk('public')->delete($user->avatar);
+            }
+
+            $path = $req->file('avatar')->store('avatars', 'public');
+            
+            $user->update(['avatar' => $path]);
+
+            return response()->json([
+                'user' => $user->load('roles')
+            ]);
+        }
+
+        return response()->json(['error' => '圖片上船失敗'], 400);
     }
 }

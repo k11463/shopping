@@ -17,11 +17,15 @@
     "dependencies": {
         "@tailwindcss/postcss": "^4.2.2",
         "@vitejs/plugin-vue": "^6.0.5",
+        "@wangeditor/editor": "^5.1.23",
+        "@wangeditor/editor-for-vue": "^5.1.12",
         "autoprefixer": "^10.4.27",
+        "element-plus": "^2.13.6",
         "pinia": "^3.0.4",
         "pinia-plugin-persistedstate": "^4.7.1",
         "postcss": "^8.5.8",
         "vue": "^3.5.30",
-        "vue-router": "^5.0.4"
+        "vue-router": "^5.0.4",
+        "vuedraggable": "^4.1.0"
     }
 }

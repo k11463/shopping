@@ -4,7 +4,8 @@ import router from "./router";
 import { createPinia } from "pinia";
 import piniaPluginPersistedstate from "pinia-plugin-persistedstate";
 import Header from "./components/Header.vue";
-// import { AuthStore } from "./store/auth";
+import ElementPlus from "element-plus";
+import "element-plus/dist/index.css";
 
 const app = createApp({
     data() {
@@ -18,6 +19,7 @@ pinia.use(piniaPluginPersistedstate);
 
 app.use(pinia);
 app.use(router);
+app.use(ElementPlus);
 
 app.component("navbar-header", Header);
 

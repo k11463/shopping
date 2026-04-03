@@ -1,21 +1,45 @@
 import { createRouter, createWebHistory } from "vue-router";
-
-// 1. 引入你的組件
 import Home from "../pages/Home.vue";
 import Login from "../pages/Login.vue";
 import Register from "../pages/Register.vue";
-import MemberProfile from "../pages/MemberProfile.vue";
+import AdminPanel from "../pages/AdminPanel.vue";
+import MemberProfile from "../components/MemberProfile.vue";
+import ListProduct from "../components/ListProduct.vue";
+import { AuthStore } from "../store/auth";
 
 const routes = [
     { path: "/", component: Home },
     { path: "/login", component: Login },
     { path: "/register", component: Register },
-    { path: "/profile", component: MemberProfile },
+    {
+        path: "/admin",
+        component: AdminPanel,
+        meta: { requiresAuth: true }, // 檢查是否有登入
+        children: [
+            { path: "profile", component: MemberProfile },
+            { path: "list_product", component: ListProduct },
+        ],
+    },
 ];
 
 const router = createRouter({
     history: createWebHistory(), // 讓網址看起來像 /register 而不是 /#/register
     routes,
+});
+
+// Auth check middleware
+router.beforeEach((to, from) => {
+    const auth = AuthStore();
+    const isAuthRequired = to.matched.some(
+        (record) => record.meta.requiresAuth,
+    );
+    const isAuthenticated = !!auth.token;
+
+    if (isAuthRequired && !isAuthenticated) {
+        return { path: "/login" }; // 沒登入踢回登入頁面
+    }
+
+    return true;
 });
 
 export default router;

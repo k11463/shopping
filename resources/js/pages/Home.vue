@@ -40,10 +40,14 @@
                     <div
                         class="aspect-square bg-gray-50 flex items-center justify-center relative overflow-hidden"
                     >
-                        <span
+                        <img
+                            :src="
+                                product?.images[0]?.path
+                                    ? '/storage/' + product?.images[0]?.path
+                                    : ''
+                            "
                             class="text-4xl group-hover:scale-110 transition-transform"
-                            >📦</span
-                        >
+                        />
                         <div
                             class="absolute top-0 left-0 bg-gray-800/60 text-white text-[10px] px-1.5 py-0.5"
                         >

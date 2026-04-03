@@ -111,7 +111,7 @@ const errorMessage = ref("");
 const HandleSubmit = async () => {
     try {
         if (!NullCheck()) return;
-        const res = await axios.post("api/login", field);
+        const res = await axios.post("/api/login", field);
         auth.Login(res.data.user, res.data.access_token, res.data.token_type);
         router.push("/");
     } catch (err) {

@@ -10,6 +10,7 @@ class Product extends Model
         'title',
         'description',
         'price',
+        'stock',
         'category_id',
         'user_id',
     ];
@@ -22,6 +23,11 @@ class Product extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function images()
+    {
+        return $this->hasMany(ProductImage::class);
     }
 
     protected $casts = [

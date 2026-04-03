@@ -59,7 +59,11 @@
                         @click="ToggleMenu"
                     >
                         <img
-                            :src="userAvatar"
+                            :src="
+                                auth?.user?.avatar
+                                    ? `/storage/${auth.user.avatar}`
+                                    : '/images/default-avatar.png'
+                            "
                             class="h-6 w-6 sm:h-7 sm:w-7 rounded-full mb-0.5 object-cover border border-gray-100"
                             alt="user avatar"
                         />
@@ -85,7 +89,7 @@
                             class="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-28 bg-white border border-gray-200 shadow-xl rounded-sm z-[110] py-1"
                         >
                             <router-link
-                                to="/profile"
+                                to="/admin/profile"
                                 class="flex items-center px-4 py-2.5 text-gray-600 hover:bg-red-50 hover:text-[#bf0000] justify-center"
                                 @click="isMenuOpen = false"
                             >
@@ -206,10 +210,6 @@ const HandleOutsideClick = (event) => {
         isMenuOpen.value = false;
     }
 };
-
-const userAvatar = computed(() => {
-    return auth.user?.avatar ? auth.user.avatar : "/images/default-avatar.png";
-});
 
 const HandleLogout = () => {
     auth.Logout();

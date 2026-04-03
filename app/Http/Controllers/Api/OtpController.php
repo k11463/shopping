@@ -16,6 +16,15 @@ class OtpController extends Controller
         $type = $req->type;
         $key = $req->key;
 
+        $lastCode = VerificationCode::where('type', $type)->where('key', $key)->first();
+
+        // diffInSeconds為計算兩個時間間格多少秒 created_at和now() < 60秒內就不給發送第二次
+        if ($lastCode && $lastCode->created_at->diffInSeconds(now()) < 60) {
+            return response()->json([
+                'errors' => ['code' => ['發送過於頻繁，請於 ' . (60 - $lastCode->created_at->diffInSeconds(now())) . ' 秒後再試']]
+            ], 422);
+        }
+
         if ($type === 'phone' && $this->IsPhoneNumberNine($key))
             $key = '0'.$key;
 

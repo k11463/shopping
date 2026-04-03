@@ -12,7 +12,6 @@
         <navbar-header></navbar-header> 
 
         <main class="pt-4 pb-12">
-            <!-- <product-list :search-word="searchKey"></product-list> -->
             <router-view></router-view>
         </main>
     </div>

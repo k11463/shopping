@@ -146,7 +146,7 @@ const isCounting = ref(false);
 const SendVerificationCode = async () => {
     if (!EmailHandle()) return;
     try {
-        await axios.post("api/send-code", {
+        await axios.post("/api/send-code", {
             type: "email",
             key: form.email,
         });
@@ -176,7 +176,7 @@ const HandleRegister = async () => {
     try {
         if (!AuthLogic()) return;
         console.log(form);
-        const res = await axios.post("api/register", form);
+        const res = await axios.post("/api/register", form);
         auth.Login(res.data.user, res.data.access_token, res.data.token_type);
         ClearErrMsg();
         router.push("/");

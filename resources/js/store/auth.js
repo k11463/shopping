@@ -14,9 +14,6 @@ export const AuthStore = defineStore("auth", {
             this.user = user;
             this.token_type = token_type;
         },
-        GetUser() {
-            return this.user;
-        },
         Logout() {
             this.user = null;
             this.token = null;
@@ -25,14 +22,14 @@ export const AuthStore = defineStore("auth", {
         async FetchUser() {
             try {
                 if (!this.token) return;
-                const res = await axios.get("api/user", {
+                const res = await axios.get("/api/user", {
                     headers: {
                         Authorization: `${this.token_type} ${this.token}`,
                     },
                 });
                 this.user = res.data;
             } catch (err) {
-                console.log(err.response);
+                console.log("AuthStore錯誤" + err.response);
                 this.Logout();
             }
         },
