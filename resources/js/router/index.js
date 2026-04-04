@@ -6,6 +6,7 @@ import AdminPanel from "../pages/AdminPanel.vue";
 import MemberProfile from "../components/MemberProfile.vue";
 import ListProduct from "../components/ListProduct.vue";
 import { AuthStore } from "../store/auth";
+import ProductManagement from "../components/ProductManagement.vue";
 
 const routes = [
     { path: "/", component: Home },
@@ -17,7 +18,9 @@ const routes = [
         meta: { requiresAuth: true }, // 檢查是否有登入
         children: [
             { path: "profile", component: MemberProfile },
-            { path: "list_product", component: ListProduct },
+            { path: "product/create", component: ListProduct },
+            { path: "product/edit/:id", component: ListProduct },
+            { path: "product/management", component: ProductManagement },
         ],
     },
 ];

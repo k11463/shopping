@@ -1,23 +1,29 @@
 <template>
     <div
-        class="min-h-screen bg-[#F9F9F9] p-4 md:p-12 flex justify-center items-start"
+        class="min-h-screen bg-[#F9F9F9] p-0 md:p-8 lg:p-12 flex justify-center items-start"
     >
         <div
-            class="w-full max-w-6xl grid grid-cols-1 md:grid-cols-12 bg-white shadow-lg rounded-lg border border-gray-200 overflow-hidden"
+            class="w-full max-w-7xl grid grid-cols-1 md:grid-cols-12 bg-white shadow-none md:shadow-lg rounded-none md:rounded-lg border-b md:border border-gray-200 overflow-hidden"
         >
             <aside
-                class="col-span-1 md:col-span-3 border-b md:border-b-0 md:border-r border-gray-100 bg-white flex flex-col min-h-screen"
+                class="col-span-1 md:col-span-3 border-b md:border-b-0 md:border-r border-gray-100 bg-white flex flex-col"
             >
                 <div
-                    class="p-6 border-b border-gray-50 flex items-center gap-2 bg-gray-50/50"
+                    class="p-5 md:p-6 border-b border-gray-50 flex items-center justify-between md:justify-start gap-2 bg-gray-50/50"
                 >
-                    <span class="text-lg font-bold text-[#333]">會員中心</span>
+                    <span class="text-base md:text-lg font-bold text-[#333]"
+                        >會員中心</span
+                    >
                 </div>
 
                 <nav
-                    class="p-2 flex md:flex-col gap-1 overflow-x-auto md:overflow-x-visible"
+                    class="p-2 flex md:flex-col gap-1 overflow-x-auto md:overflow-x-visible no-scrollbar shrink-0 bg-white"
                 >
-                    <div class="w-full" v-for="item in menuItems">
+                    <div
+                        class="flex-shrink-0 md:w-full"
+                        v-for="item in menuItems"
+                        :key="item.name"
+                    >
                         <button
                             @click="ToggleMenu(item.name)"
                             :class="
@@ -25,14 +31,14 @@
                                     ? 'bg-[#FDE8E8] text-[#BF0000]'
                                     : 'text-gray-600 hover:bg-gray-50'
                             "
-                            class="w-full flex items-center justify-between px-4 py-3 rounded-md font-bold text-sm transition-all"
+                            class="w-full flex items-center justify-between px-4 py-2.5 md:py-3 rounded-md font-bold text-sm transition-all whitespace-nowrap"
                         >
                             <span>{{ item.displayName }}</span>
                             <svg
                                 :class="{
                                     'rotate-180': activeMenu === item.name,
                                 }"
-                                class="w-4 h-4 transition-transform duration-200"
+                                class="hidden md:block w-4 h-4 transition-transform duration-200 ml-2"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -48,20 +54,24 @@
 
                         <div
                             v-show="activeMenu === item.name"
-                            class="flex flex-col mt-1 mb-2"
+                            class="flex flex-col mt-1 mb-2 md:static"
                         >
                             <router-link
-                                :to="sub.link"
+                                :to="'/admin/' + sub.link"
                                 v-for="sub in item.subMenus"
-                                class="pl-10 pr-4 py-2 text-sm text-gray-500 hover:text-[#BF0000] hover:bg-red-50/50 rounded-md transition"
-                                >{{ sub.displayName }}</router-link
+                                :key="sub.link"
+                                class="pl-4 md:pl-10 pr-4 py-2 text-xs md:text-sm text-gray-500 hover:text-[#BF0000] hover:bg-red-50/50 rounded-md transition whitespace-nowrap md:whitespace-normal"
                             >
+                                {{ sub.displayName }}
+                            </router-link>
                         </div>
                     </div>
                 </nav>
             </aside>
 
-            <router-view></router-view>
+            <div class="col-span-1 md:col-span-9 bg-white min-h-[60vh]">
+                <router-view></router-view>
+            </div>
         </div>
     </div>
 </template>
@@ -98,8 +108,8 @@ const menuItems = reactive([
         name: "seller",
         displayName: "賣家中心",
         subMenus: [
-            { displayName: "商品刊登", link: "list_product" },
-            { displayName: "商品管理", link: "#" },
+            { displayName: "商品刊登", link: "product/create" },
+            { displayName: "商品管理", link: "product/management" },
             { displayName: "銷售報表", link: "#" },
         ],
     },
@@ -120,22 +130,6 @@ const ToggleMenu = (menuName) => {
 //     return;
 // });
 
-//#region 判斷是否登入中
-watch(
-    () => auth.token,
-    (newToken) => {
-        if (!newToken) router.push("/login");
-    },
-    { immediate: true },
-);
-
-onMounted(() => {
-    ReloadMenuHandle();
-    if (auth.token === null) {
-        router.push("/login");
-    }
-});
-
 const ReloadMenuHandle = () => {
     const newPath = route.path.split("admin/")[1];
     menuItems.forEach((item) => {
@@ -147,7 +141,6 @@ const ReloadMenuHandle = () => {
         });
     });
 };
-//#endregion
 </script>
 
 <style scoped>
@@ -159,5 +152,13 @@ const ReloadMenuHandle = () => {
 .fade-enter-from,
 .fade-leave-to {
     opacity: 0;
+}
+/* 隱藏行動端橫向捲動條但保留功能 */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }
 </style>

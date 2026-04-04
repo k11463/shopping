@@ -27,8 +27,9 @@ class ProductStoreRequest extends FormRequest
             'category_id' => 'required|integer|exists:categories,id',
             'description' => 'required|string', // 接收富文本 HTML
             'price'       => 'required|numeric|min:0',
-            'images'      => 'required|array|min:1', // 確保至少一張圖
+            'images'      => 'required_without:existing_images|array|min:1', // 確保至少一張圖、如果沒有新圖片至少要有舊圖片(existing_images)
             'images.*'    => 'image|mimes:jpeg,png,jpg|max:2048', // 每張圖限制 2MB
+            'existing_images' => 'required_without:images|array|min:1'
         ];
     }
     
@@ -36,7 +37,8 @@ class ProductStoreRequest extends FormRequest
     {
         return [
             'images' => '圖片',
-            'images.*' => '圖片'
+            'images.*' => '圖片',
+            'existing_images' => '圖片'
         ];
     }
 }

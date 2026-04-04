@@ -12,14 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('products', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->foreignId('category_id')->nullable()->constrained()->onDelete('set null');
             $table->string('title');
-            $table->text('description');
+            $table->longText('description');
             $table->bigInteger('price')->default(0);
             $table->integer('stock')->default(0); // 庫存
-            $table->string('image_url')->nullable();
             $table->string('status')->default('active'); // 狀態: 上架中、草稿、下架
             $table->timestamps();
         });

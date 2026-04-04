@@ -145,12 +145,12 @@ const isCounting = ref(false);
 
 const SendVerificationCode = async () => {
     if (!EmailHandle()) return;
+    StartCounting();
     try {
         await axios.post("/api/send-code", {
             type: "email",
             key: form.email,
         });
-        StartCounting();
         ClearErrMsg();
     } catch (err) {
         errorMessage.value =

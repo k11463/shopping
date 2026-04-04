@@ -70,7 +70,7 @@
                         <div class="flex items-center gap-1">
                             <span
                                 class="font-medium tracking-wide max-w-[50px] sm:max-w-none truncate"
-                                >{{ auth.user.nick_name }}</span
+                                >{{ auth.user?.nick_name }}</span
                             >
                             <span
                                 class="w-0 h-0 border-l-[3px] sm:border-l-[4px] border-l-transparent border-r-[3px] sm:border-r-[4px] border-r-transparent border-t-[3px] sm:border-t-[4px] transition-transform duration-300"

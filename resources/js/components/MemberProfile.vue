@@ -450,9 +450,7 @@ const HandleSubmitVerify = async () => {
 
 const HandleResendCode = async () => {
     if (resendCountdown.value > 0 || isLoading.value) return;
-
     isLoading.value = true;
-
     try {
         await HandleSendVerification();
         resendCountdown.value = 60;

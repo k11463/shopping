@@ -5,16 +5,19 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\VerificationCode;
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpKernel\HttpCache\Store;
-
-use function PHPUnit\Framework\isNull;
 use function Symfony\Component\Clock\now;
 
 class UserController extends Controller
 {
+    public function GetUser(Request $req)
+    {
+        // 使用 load('roles') 會把roles關聯塞給user
+        $user = $req->user()->load('roles');
+        return $user;
+    }
+
     public function UpdateEmailOrPhone(Request $req)
     {
         $type = $req->type;

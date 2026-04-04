@@ -32,22 +32,21 @@
                         />
 
                         <draggable
-                            v-model="previewUrls"
+                            v-model="productImages"
                             item-key="index"
                             class="flex flex-wrap items-center gap-4"
                             ghost-class="opacity-50"
-                            @change="onDragEnd"
                         >
-                            <template #item="{ element: url, index }">
+                            <template #item="{ element, index }">
                                 <div
                                     class="relative w-20 h-20 md:w-24 md:h-24 rounded-lg border border-gray-200 overflow-hidden group cursor-move"
                                 >
                                     <img
-                                        :src="url"
+                                        :src="element.url"
                                         class="w-full h-full object-cover"
                                     />
                                     <button
-                                        @click.stop="removeImage(index)"
+                                        @click.stop="RemoveImage(index)"
                                         class="absolute top-0 right-0 bg-red-500 text-white w-5 h-5 flex items-center justify-center rounded-bl-lg opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                                     >
                                         ✕
@@ -188,12 +187,7 @@
                         @click="HandleCreateProduct"
                         class="w-full md:w-auto bg-[#BF0000] text-white px-12 py-4 md:py-3 rounded-sm font-bold hover:bg-[#990000] transition-all shadow-md active:scale-95 cursor-pointer"
                     >
-                        立即刊登商品
-                    </button>
-                    <button
-                        class="w-full md:w-auto px-12 py-4 md:py-3 text-gray-400 font-bold hover:bg-gray-50 transition cursor-pointer"
-                    >
-                        取消
+                        {{ editMode ? "更新商品" : "立即刊登商品" }}
                     </button>
                 </div>
             </div>
@@ -206,7 +200,7 @@
             >
                 <div
                     class="absolute inset-0 bg-black/60 backdrop-blur-sm"
-                    @click="CreateNextProduct"
+                    @click="ModalCancel"
                 ></div>
                 <div
                     class="relative w-full max-w-md bg-white rounded-lg shadow-2xl p-6 md:p-8 text-center"
@@ -230,23 +224,33 @@
                         </svg>
                     </div>
                     <h3 class="text-2xl font-bold text-gray-800 mb-2">
-                        刊登成功
+                        {{ editMode ? "更新成功" : "刊登成功" }}
                     </h3>
                     <p class="text-gray-400 mb-8">
-                        您的商品已成功上架，現在可以在商城中查看了。
+                        {{
+                            editMode
+                                ? "您的商品已更新成功!"
+                                : "您的商品已成功上架，現在可以在商城中查看了。"
+                        }}
                     </p>
-                    <div class="grid grid-cols-2 gap-4 mt-8">
-                        <router-link to="#">
+                    <div
+                        class="flex flex-col md:flex-row gap-4 mt-8 justify-center items-center"
+                    >
+                        <router-link
+                            to="/admin/product/management"
+                            class="w-full md:w-auto"
+                        >
                             <button
-                                class="w-full py-3 bg-white border border-gray-200 text-gray-600 rounded-sm font-bold hover:bg-gray-50 transition-colors cursor-pointer"
+                                class="w-full md:w-[160px] py-3 bg-white border border-gray-200 text-gray-600 rounded-sm font-bold hover:bg-gray-50 transition-colors cursor-pointer"
                             >
                                 管理商品
                             </button>
                         </router-link>
 
                         <button
+                            v-if="!editMode"
                             @click="CreateNextProduct"
-                            class="w-full py-3 bg-[#BF0000] text-white rounded-sm font-bold shadow-lg hover:bg-[#990000] transition-transform active:scale-95 cursor-pointer"
+                            class="w-full md:w-[160px] py-3 bg-[#BF0000] text-white rounded-sm font-bold shadow-lg hover:bg-[#990000] transition-transform active:scale-95 cursor-pointer"
                         >
                             繼續刊登
                         </button>
@@ -302,14 +306,16 @@ import {
     ref,
     shallowRef,
     onBeforeUnmount,
-    toRaw,
-    toValue,
+    watch,
 } from "vue";
 import { AuthStore } from "../store/auth";
 import axios from "axios";
 import draggable from "vuedraggable";
+import { useRoute } from "vue-router";
+import router from "../router";
 
 const auth = AuthStore();
+const route = useRoute();
 
 //#region Error訊息
 const errorMessages = reactive({});
@@ -317,7 +323,7 @@ const FormatValidation = () => {
     // 每次點擊前先清空錯誤
     Object.keys(errorMessages).forEach((key) => delete errorMessages[key]);
     // console.log("FormatValidation");
-    if (productFiles.value.length === 0)
+    if (productImages.value.length === 0)
         errorMessages.images = "請至少上傳一張圖片";
     if (!productForm.title) errorMessages.title = "請輸入商品名稱";
     if (!productForm.price) errorMessages.price = "請輸入商品售價";
@@ -380,24 +386,24 @@ const categoryProps = {
 //#endregion
 
 //#region 商品圖片
-const previewUrls = ref([]);
-const productFiles = ref([]);
+const productImages = ref([]);
 
 const OnProductImageChange = (e) => {
     const files = Array.from(e.target.files);
 
     files.forEach((file) => {
-        if (previewUrls.value.length >= 5) {
+        if (productImages.value.length >= 5) {
             alert("最多只能上傳5張圖片");
             return;
         }
 
-        productFiles.value.push(file);
-
         // 產生預覽網址
         const reader = new FileReader();
         reader.onload = (e) => {
-            previewUrls.value.push(e.target.result);
+            productImages.value.push({
+                url: e.target.result,
+                file,
+            });
         };
         reader.readAsDataURL(file);
     });
@@ -405,18 +411,16 @@ const OnProductImageChange = (e) => {
     delete errorMessages.images;
     e.target.value = "";
 };
-const removeImage = (index) => {
-    previewUrls.value.splice(index, 1);
-    productFiles.value.splice(index, 1);
-};
-const onDragEnd = (e) => {
-    // 只有當元素發生移動才處理
-    if (e.moved) {
-        const { oldIndex, newIndex } = e.moved;
-
-        const movedItem = productFiles.value.splice(oldIndex, 1)[0];
-
-        productFiles.value.splice(newIndex, 0, movedItem);
+const RemoveImage = (index) => {
+    const target = productImages.value[index];
+    // 如果這張圖有 ID (代表它是從後端撈回來的舊圖)
+    if (target && target.id) {
+        deletedImageIds.value.push(target.id);
+    }
+    productImages.value.splice(index, 1);
+    // 如果是編輯模式，productFiles 可能跟 previewUrls 長度不一致，需謹慎處理
+    if (productFiles.value[index]) {
+        productFiles.value.splice(index, 1);
     }
 };
 //#endregion
@@ -451,12 +455,23 @@ const fields = reactive([
 ]);
 
 const HandleCreateProduct = async () => {
-    // if (!FormatValidation()) return;
+    if (!FormatValidation()) return;
 
-    // 先處理圖片
+    // 處理圖片
     const formData = new FormData();
-    productFiles.value.forEach((file) => {
-        formData.append("images[]", file);
+    productImages.value.forEach((item, index) => {
+        if (item.file) {
+            // 新上傳的檔案
+            formData.append("images[]", item.file);
+            formData.append("images_sort[]", index);
+        } else if (item.id) {
+            // 原本在資料庫的舊圖
+            formData.append("existing_images[]", item.id);
+            formData.append("existing_sort[]", index);
+        }
+    });
+    deletedImageIds.value.forEach((id) => {
+        formData.append("deleted_images[]", id);
     });
 
     // 處理其他欄位
@@ -466,8 +481,18 @@ const HandleCreateProduct = async () => {
     formData.append("category_id", productForm.category_id);
     formData.append("description", productForm.description);
 
+    // if (editMode.value) {
+
+    // }
+    formData.append("_method", "PUT");
+
     try {
-        await axios.post("/api/create_product", formData, {
+        // 注意：更新商品建議用 POST 並帶上 _method: 'PUT'，因為 FormData 不支援原生 PUT
+        const url = editMode.value
+            ? `/api/store_or_update_product/${route.params.id}`
+            : "/api/store_or_update_product";
+        // console.log("送出", formData);
+        await axios.post(url, formData, {
             headers: {
                 Authorization: `${auth.token_type} ${auth.token}`,
             },
@@ -480,12 +505,6 @@ const HandleCreateProduct = async () => {
                 .map((msg) => msg.replace("。", ""))
                 .join("、"),
         );
-        // console.log(
-        //     Object.values(err.response.data.errors)
-        //         .flat()
-        //         .map((msg) => msg.replace("。", ""))
-        //         .join("、"),
-        // );
     }
 };
 //#endregion
@@ -499,15 +518,65 @@ const CreateNextProduct = () => {
     productForm.stock = "";
     productForm.description = "";
     productForm.category_id = 0;
-    productFiles.value = [];
-    previewUrls.value = [];
+    productImages.value = [];
+};
+const ModalCancel = () => {
+    if (editMode.value) {
+        router.push("/admin/product/management");
+    }
+    CreateNextProduct();
 };
 //#endregion
+
+//#region 更新區塊
+const editMode = ref(false);
+const deletedImageIds = ref([]);
+//#endregion
+
+watch(
+    () => route.path,
+    () => {
+        if (!route.path.includes("edit")) CreateNextProduct();
+    },
+);
 
 onMounted(async () => {
     try {
         const res = await axios.get("/api/categories");
         categories.value = res.data.categories;
+    } catch (err) {
+        console.log(err);
+    }
+
+    if (!route.path.includes("edit")) {
+        editMode.value = false;
+        return;
+    }
+
+    editMode.value = true;
+
+    try {
+        const res = await axios.get(`/api/products/${route.params.id}`, {
+            headers: {
+                Authorization: `${auth.token_type} ${auth.token}`,
+            },
+        });
+
+        const product = res.data;
+        productForm.title = product.title;
+        productForm.price = product.price;
+        productForm.stock = product.stock;
+        productForm.category_id = product.category_id;
+        productForm.description = product.description;
+
+        if (product.images && product.images.length > 0) {
+            productImages.value = product.images.map((img) => ({
+                id: img.id,
+                url: `/storage/${img.path}`,
+            }));
+        }
+
+        console.log(productImages.value);
     } catch (err) {
         console.log(err);
     }

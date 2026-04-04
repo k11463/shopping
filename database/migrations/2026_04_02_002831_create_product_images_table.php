@@ -13,8 +13,9 @@ return new class extends Migration
     {
         Schema::create('product_images', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('product_id')->constrained('products')->onDelete('cascade');
+            $table->foreignUuid('product_id')->constrained('products')->onDelete('cascade');
             $table->string('path');
+            $table->string(('hash'))->index(); // 增加索引加快查詢
             $table->timestamps();
         });
     }
