@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('product_images', function (Blueprint $table) {
-            $table->integer('sort_order')->default(0)->after('hash');
+        Schema::table('products', function (Blueprint $table) {
+            $table->unsignedInteger('sold')->default(0)->change();
         });
     }
 
@@ -21,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('product_images', function (Blueprint $table) {
-            $table->dropColumn('sort_order');
+        Schema::table('products', function (Blueprint $table) {
+             $table->unsignedInteger('sold')->change();
         });
     }
 };

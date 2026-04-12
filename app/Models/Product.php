@@ -15,7 +15,7 @@ class Product extends Model
         'price',
         'stock',
         'category_id',
-        'user_id',
+        'shop_id',
     ];
 
     public function category()
@@ -23,9 +23,9 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public function user()
+    public function shop()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Shop::class);
     }
 
     public function images()
@@ -42,5 +42,11 @@ class Product extends Model
         static::saving(function ($product){
             $product->price = floor($product->price);
         });
+    }
+
+    // 反向查詢這個商品被加入多少個購物車用
+    public function carts()
+    {
+        return $this->hasMany(Cart::class);
     }
 }

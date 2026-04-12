@@ -302,7 +302,7 @@ const FetchProducts = async (page = 1) => {
 
     try {
         const [res] = await Promise.all([
-            axios.get(`/api/user/products/page/${page}`, httpHeaders),
+            axios.get(`/api/shop/products/page/${page}`, httpHeaders),
             RunLoading(500),
         ]);
         // 如果是第一頁就直接賦值，否則用解構賦值合併舊資料

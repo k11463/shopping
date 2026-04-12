@@ -20,6 +20,7 @@ return new class extends Migration
             $table->bigInteger('price')->default(0);
             $table->integer('stock')->default(0); // 庫存
             $table->string('status')->default('active'); // 狀態: 上架中、草稿、下架
+            $table->unsignedInteger('sold');
             $table->timestamps();
         });
     }

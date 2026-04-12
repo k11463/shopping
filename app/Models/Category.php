@@ -28,4 +28,9 @@ class Category extends Model
     {
         return $this->belongsTo(Category::class, 'parent_id');
     }
+    
+    public function parents()
+    {
+        return $this->parent()->with('parents');
+    }
 }

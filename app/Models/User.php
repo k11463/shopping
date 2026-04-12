@@ -31,13 +31,6 @@ class User extends Authenticatable implements MustVerifyEmail
         return ['password' => 'hashed'];
     }
 
-    // 賣家部分
-    public function products()
-    {
-        return $this->hasMany(Product::class);
-    }
-
-    // 買家部分
     public function orders()
     {
         return $this->hasMany(Order::class);
@@ -46,5 +39,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function roles()
     {
         return $this->belongsToMany(Role::class);
+    }
+
+    public function shop()
+    {
+        return $this->hasOne(Shop::class);
+    }
+
+    public function carts()
+    {
+        return $this->hasMany(Cart::class);
     }
 }

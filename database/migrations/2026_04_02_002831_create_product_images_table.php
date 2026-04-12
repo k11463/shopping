@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignUuid('product_id')->constrained('products')->onDelete('cascade');
             $table->string('path');
             $table->string(('hash'))->index(); // 增加索引加快查詢
+            $table->integer('sort_order')->default(0);
             $table->timestamps();
         });
     }

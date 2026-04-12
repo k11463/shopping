@@ -23,6 +23,11 @@
                         class="flex-shrink-0 md:w-full"
                         v-for="item in menuItems"
                         :key="item.name"
+                        v-show="
+                            auth.user?.roles?.some((role) =>
+                                item.roles?.includes(role.name),
+                            )
+                        "
                     >
                         <button
                             @click="ToggleMenu(item.name)"
@@ -77,41 +82,43 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from "vue";
+import { onMounted, reactive, ref, toRaw, watch } from "vue";
+import { useRoute } from "vue-router"; // 查路徑用
 import { AuthStore } from "../store/auth";
 import router from "../router";
-import { useRoute } from "vue-router"; // 查路徑用
 
 const auth = AuthStore();
-
 const route = useRoute();
-
-//#region 選單 aside 用
 
 const menuItems = reactive([
     {
         name: "profile",
         displayName: "個人資料",
         subMenus: [{ displayName: "編輯基本資料", link: "profile" }],
+        roles: ["buyer", "seller", "admin"],
     },
     {
-        name: "orders",
-        displayName: "我的訂單",
+        name: "buyer",
+        displayName: "買家中心",
         subMenus: [
             { displayName: "全部訂單", link: "#" },
-            { displayName: "購物車", link: "#" },
+            { displayName: "購物車", link: "user/cart" },
             { displayName: "待付款", link: "#" },
             { displayName: "已出貨", link: "#" },
         ],
+        roles: ["buyer"],
     },
     {
         name: "seller",
         displayName: "賣家中心",
         subMenus: [
+            { displayName: "編輯商場資料", link: "shop/profile" },
             { displayName: "商品刊登", link: "product/create" },
             { displayName: "商品管理", link: "product/management" },
-            { displayName: "銷售報表", link: "#" },
+            { displayName: "全部訂單", link: "#" },
+            { displayName: "待出貨", link: "#" },
         ],
+        roles: ["seller"],
     },
 ]);
 
@@ -123,19 +130,32 @@ const ToggleMenu = (menuName) => {
         activeMenu.value = menuName;
     }
 };
-//#endregion
 
-// const ActiveMenu = computed(() => {
-//     const url = route.path.split("admin/");
-//     return;
-// });
+const HasRole = () => {
+    const has = auth.user?.roles?.some((roleA) =>
+        menuItems.some((roleB) => roleB.name === roleA.name),
+    );
+    // console.log(has);
+};
 
-const ReloadMenuHandle = () => {
-    const newPath = route.path.split("admin/")[1];
-    menuItems.forEach((item) => {
-        item.subMenus.forEach((sub) => {
-            if (sub.link === newPath) {
-                activeMenu.value = item.name;
+watch(
+    () => auth.token,
+    (value) => {
+        if (!value || value === null) router.push("/login");
+    },
+);
+
+onMounted(() => {
+    HasRole();
+    SwitchToCorrectMenu();
+});
+
+const SwitchToCorrectMenu = () => {
+    const path = route.path.split("admin/")[1];
+    menuItems.forEach((menu) => {
+        menu.subMenus.forEach((sub) => {
+            if (sub.link === path) {
+                activeMenu.value = menu.name;
                 return;
             }
         });

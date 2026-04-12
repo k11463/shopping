@@ -418,10 +418,6 @@ const RemoveImage = (index) => {
         deletedImageIds.value.push(target.id);
     }
     productImages.value.splice(index, 1);
-    // 如果是編輯模式，productFiles 可能跟 previewUrls 長度不一致，需謹慎處理
-    if (productFiles.value[index]) {
-        productFiles.value.splice(index, 1);
-    }
 };
 //#endregion
 

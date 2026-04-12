@@ -19,7 +19,7 @@
             </div>
 
             <div
-                v-else-if="FilteredProducts.length === 0"
+                v-else-if="products.length === 0"
                 class="text-center py-20 text-gray-500"
             >
                 <p class="text-xl">
@@ -32,9 +32,10 @@
                 v-else
                 class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3"
             >
-                <div
-                    v-for="product in FilteredProducts"
+                <router-link
+                    v-for="product in products"
                     :key="product.id"
+                    :to="`/product/details/${product.id}`"
                     class="bg-white group cursor-pointer hover:outline hover:outline-2 hover:outline-red-500 transition-all relative"
                 >
                     <div
@@ -83,7 +84,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </router-link>
             </div>
         </div>
     </div>
@@ -107,13 +108,5 @@ onMounted(async () => {
     } finally {
         loading.value = false;
     }
-});
-
-const FilteredProducts = computed(() => {
-    return products.value.filter((item) =>
-        item.title
-            .toLowerCase()
-            .includes(searchStore.getSearchKey().toLowerCase()),
-    );
 });
 </script>

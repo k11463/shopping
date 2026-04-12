@@ -37,11 +37,7 @@
                     />
                     <div class="relative group">
                         <img
-                            :src="
-                                auth?.user?.avatar
-                                    ? `/storage/${auth.user.avatar}`
-                                    : '/images/default-avatar.png'
-                            "
+                            :src="PreviewAvatarHandle"
                             class="w-20 h-20 md:w-24 md:h-24 rounded-full object-cover border-2 border-gray-100 shadow-sm"
                             alt="User Avatar"
                         />
@@ -78,27 +74,7 @@
             </div>
 
             <div
-                v-for="field in [
-                    {
-                        label: '會員名稱',
-                        key: 'nick_name',
-                        type: 'text',
-                        placeholder: auth?.user?.nick_name,
-                    },
-                    {
-                        label: '真實姓名',
-                        key: 'name',
-                        type: 'text',
-                        placeholder: auth?.user?.name || '請輸入您的真實姓名',
-                    },
-                    {
-                        label: '收貨地址',
-                        key: 'address',
-                        type: 'text',
-                        placeholder:
-                            auth?.user?.address || '請輸入常用收貨地址',
-                    },
-                ]"
+                v-for="field in fields"
                 :key="field.key"
                 class="flex flex-col md:flex-row md:items-center gap-2 md:gap-8"
             >
@@ -125,7 +101,7 @@
                     <span class="truncate mr-2">{{ auth.user.email }}</span>
                     <button
                         @click="OpenAuthModal('email')"
-                        class="shrink-0 px-3 py-1 border border-[#BF0000] text-[#BF0000] text-xs font-bold rounded-sm hover:bg-[#BF0000] hover:text-white transition-all shadow-sm active:scale-95"
+                        class="shrink-0 px-3 py-1 border border-[#BF0000] text-[#BF0000] text-xs font-bold rounded-sm hover:bg-[#BF0000] hover:text-white transition-all shadow-sm active:scale-95 cursor-pointer"
                     >
                         更改信箱
                     </button>
@@ -144,7 +120,7 @@
                     <span>{{ auth.user?.phone || "尚未驗證手機" }}</span>
                     <button
                         @click="OpenAuthModal('phone')"
-                        class="shrink-0 px-3 py-1 border border-[#BF0000] text-[#BF0000] text-xs font-bold rounded-sm hover:bg-[#BF0000] hover:text-white transition-all shadow-sm active:scale-95"
+                        class="shrink-0 px-3 py-1 border border-[#BF0000] text-[#BF0000] text-xs font-bold rounded-sm hover:bg-[#BF0000] hover:text-white transition-all shadow-sm active:scale-95 cursor-pointer"
                     >
                         更改手機
                     </button>
@@ -310,58 +286,56 @@
             </div>
         </Transition>
 
-        <!-- 頭像預覽用 -->
-        <Transition name="fade">
+        <!-- 彈窗 -->
+        <transition name="slide-down">
             <div
-                v-if="isPreviewModalOpen"
-                class="fixed inset-0 z-[300] flex items-center justify-center p-4"
+                v-if="showToast"
+                class="fixed top-5 left-0 right-0 z-[100] flex justify-center pointer-events-none"
             >
                 <div
-                    class="absolute inset-0 bg-black/60 backdrop-blur-sm"
-                    @click="CancelPreview"
-                ></div>
-
-                <div
-                    class="relative w-full max-w-sm bg-white rounded-lg shadow-2xl p-6 text-center"
+                    class="bg-white border-l-4 border-green-500 shadow-2xl rounded-r-lg px-6 py-4 flex items-center gap-3 min-w-[300px]"
                 >
-                    <h3 class="text-lg font-bold text-gray-800 mb-4">
-                        預覽新頭像
-                    </h3>
-
-                    <div class="flex justify-center mb-6">
-                        <img
-                            :src="previewUrl"
-                            class="w-40 h-40 rounded-full object-cover border-4 border-gray-50 shadow-inner"
-                        />
+                    <div class="bg-green-100 p-1.5 rounded-full">
+                        <svg
+                            class="w-5 h-5 text-green-600"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M5 13l4 4L19 7"
+                            />
+                        </svg>
                     </div>
-
-                    <div class="flex gap-3">
-                        <button
-                            @click="CancelPreview"
-                            class="flex-1 py-3 text-gray-500 font-medium hover:bg-gray-50 transition cursor-pointer"
-                        >
-                            取消
-                        </button>
-                        <button
-                            @click="HandleUploadAvatar"
-                            :disabled="isLoading"
-                            class="flex-1 py-3 bg-[#BF0000] text-white rounded-sm font-bold shadow-lg hover:bg-[#990000] disabled:opacity-50 cursor-pointer"
-                        >
-                            {{ isLoading ? "上傳中..." : "確認更換" }}
-                        </button>
+                    <div>
+                        <p class="text-sm font-bold text-gray-800">更新成功</p>
+                        <p class="text-xs text-gray-500">
+                            商場設定已同步至資料庫
+                        </p>
                     </div>
                 </div>
             </div>
-        </Transition>
+        </transition>
+        <!-- 彈窗 -->
     </main>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, useAttrs } from "vue";
+import { ref, reactive, watch, computed, onMounted } from "vue";
 import { AuthStore } from "../store/auth";
 import axios from "axios";
 
 const auth = AuthStore();
+
+const user = reactive({
+    avatar: "",
+    nick_name: "",
+    name: "",
+    address: "",
+});
 
 //#region 更新電話、手機等會用到modal的資料
 const isModalOpen = ref(false);
@@ -470,7 +444,6 @@ const HandleResendCode = async () => {
 //#endregion
 
 //#region 更新圖片
-const isPreviewModalOpen = ref(false);
 const previewUrl = ref(null);
 const selectedFile = ref(null);
 // const isAvatarUploadLoading = ref(false);
@@ -487,61 +460,97 @@ const OnAvatarChange = (e) => {
     selectedFile.value = file;
     // 建立臨時預覽連結
     previewUrl.value = URL.createObjectURL(file);
-    isPreviewModalOpen.value = true;
 };
 
-const CancelPreview = () => {
-    isPreviewModalOpen.value = false;
-
+const ClearImageData = () => {
     if (previewUrl.value) URL.revokeObjectURL(previewUrl.value);
-
     selectedFile.value = null;
     previewUrl.value = null;
 };
-
-const HandleUploadAvatar = async () => {
-    if (!selectedFile.value) return;
-
-    const formData = new FormData();
-    formData.append("avatar", selectedFile.value);
-    isLoading.value = true;
-
-    try {
-        const res = await axios.post("/api/update_avatar", formData, {
-            headers: {
-                Authorization: `${auth?.token_type} ${auth?.token}`,
-            },
-        });
-        auth.UpdateUser(res.data.user);
-        console.log(`成功\n${res.data.user}`);
-        CancelPreview();
-    } catch (err) {
-        console.log(err);
-    } finally {
-        isLoading.value = false;
-    }
-};
+const PreviewAvatarHandle = computed(() => {
+    if (previewUrl.value) return previewUrl.value;
+    return user.avatar
+        ? `/storage/${user.avatar}`
+        : "/images/default-avatar.png";
+});
 //#endregion
 
 //#region 更新其他資料
+const fields = computed(() => [
+    {
+        label: "會員名稱",
+        key: "nick_name",
+        type: "text",
+        placeholder: user.nick_name,
+    },
+    {
+        label: "真實姓名",
+        key: "name",
+        type: "text",
+        placeholder: user.name || "請輸入您的真實姓名",
+    },
+    {
+        label: "收貨地址",
+        key: "address",
+        type: "text",
+        placeholder: user.address || "請輸入常用收貨地址",
+    },
+]);
 const form = reactive({
     nick_name: "",
     name: "",
     address: "",
+    email: "",
+    phone: "",
 });
 
 const HandleUpdateProfile = async () => {
+    const formData = new FormData();
+    if (selectedFile.value instanceof File)
+        formData.append("avatar", selectedFile.value);
+    formData.append("nick_name", form.nick_name);
+    formData.append("name", form.name);
+    formData.append("address", form.address);
     try {
-        await axios.post("/api/update_profile", form, {
+        const res = await axios.post("/api/update_profile", formData, {
             headers: {
                 Authorization: `${auth.token_type} ${auth.token}`,
             },
         });
-        window.location.reload();
+        auth.UpdateUser(res.data);
+        form.nick_name = "";
+        form.name = "";
+        form.address = "";
+        RunToast();
     } catch (err) {
         console.log(Object.values(err.response.data.errors).flat().join(" "));
         alert(Object.values(err.response.data.errors).flat().join(" "));
+    } finally {
+        ClearImageData();
     }
+};
+
+watch(
+    () => auth.user,
+    (newUser) => {
+        if (newUser) {
+            Object.assign(user, newUser);
+        }
+    },
+);
+
+onMounted(() => {
+    Object.assign(user, auth.user);
+});
+//#endregion
+
+//#endregion 彈窗
+const showToast = ref(false);
+const RunToast = () => {
+    showToast.value = true;
+    setTimeout(() => {
+        showToast.value = false;
+    }, 1500);
 };
 //#endregion
 </script>

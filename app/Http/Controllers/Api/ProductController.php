@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
+    // 首頁暫時用
     public function GetAllProducts()
     {
         $product = Product::with(['images' => function($query){
@@ -23,6 +24,7 @@ class ProductController extends Controller
         return $product;
     }
 
+    // 建立和更新商品
     public function StoreOrUpdateProduct(ProductStoreRequest $req, $productID = null)
     {
         // 使用transaction可以避免當主機空間滿無法儲存多的商品圖片時造成商品沒有圖片的狀況
@@ -39,7 +41,7 @@ class ProductController extends Controller
                     'price' => $req->price,
                     'stock' => $req->stock,
                     'description' => $req->description,
-                    'user_id' => Auth::id()
+                    'shop_id' => Auth::user()->shop->id
                 ]
             );
 
@@ -80,28 +82,21 @@ class ProductController extends Controller
         });
     }
 
-    public function GetUserProducts(Request $req)
-    {
-        $products = $req->user()->products()->latest()->get()->load(['images' => function($query){
-            $query->orderBy('sort_order', 'asc');
-        }]);
-
-        return $products;
-    }
-
-    public function GetUserProductsWithPage(Request $req, $pageID)
+    // 商品管理頁面用
+    public function GetShopProductsWithPage(Request $req, $pageID)
     {
         Paginator::currentPageResolver(function () use ($pageID){
             return $pageID;
         });
 
-        $products = $req->user()->products()->with(['images' => function($query){
+        $products = $req->user()->shop->products()->with(['images' => function($query){
             $query->orderBy('sort_order', 'asc');
         }])->paginate(10);
 
         return response()->json($products);
     }
 
+    // 更新頁面抓資料用
     public function GetProductWithID(Product $productID)
     {
         $product = $productID->load(['images' => function($query){
@@ -109,6 +104,16 @@ class ProductController extends Controller
         }]);
 
         return $product;
+    }
+
+    // 單一商品頁面用
+    public function GetProductDetails(Product $productID)
+    {
+        $product = $productID->load(['images' => function($query){
+            $query->orderBy('sort_order', 'asc');
+        }, 'shop.user', 'category.parents']);
+        
+        return response()->json($product);
     }
 
     public function DeleteProduct(Product $productID)

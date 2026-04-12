@@ -7,6 +7,9 @@ import MemberProfile from "../components/MemberProfile.vue";
 import ListProduct from "../components/ListProduct.vue";
 import { AuthStore } from "../store/auth";
 import ProductManagement from "../components/ProductManagement.vue";
+import ProductDetails from "../pages/ProductDetails.vue";
+import ShopProfile from "../components/ShopProfile.vue";
+import Cart from "../components/Cart.vue";
 
 const routes = [
     { path: "/", component: Home },
@@ -18,11 +21,14 @@ const routes = [
         meta: { requiresAuth: true }, // 檢查是否有登入
         children: [
             { path: "profile", component: MemberProfile },
+            { path: "shop/profile", component: ShopProfile },
             { path: "product/create", component: ListProduct },
             { path: "product/edit/:id", component: ListProduct },
             { path: "product/management", component: ProductManagement },
+            { path: "user/cart", component: Cart },
         ],
     },
+    { path: "/product/details/:id", component: ProductDetails },
 ];
 
 const router = createRouter({

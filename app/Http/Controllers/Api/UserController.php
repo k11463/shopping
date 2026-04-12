@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Models\VerificationCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+
+use function PHPUnit\Framework\isNull;
 use function Symfony\Component\Clock\now;
 
 class UserController extends Controller
@@ -66,39 +68,26 @@ class UserController extends Controller
 
     public function UpdateProfile(Request $req)
     {
-        $req->validate([
+        $rules = [
             'nick_name' => 'max:8',
-            'name' => 'max:5'
-        ], [
-            'nick_name.max' => '會員名稱不可超過8個字',
-            'name.max' => '真實名稱不可超過5個字'
-        ]);
+            'name' => 'max:5',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
+        ];
+
+        $attributes = [
+            'name' => '真實姓名',
+            'nick_name' => '會員名稱',
+            'avatar' => '頭像',
+        ];
+
+        $req->validate($rules, [], $attributes);
 
         $user = Auth::user();
 
         // 只會獲取前端有送過來的資料 例如:只更改name就只會收到name
-        $data = $req->only(['name', 'nick_name', 'address']);
-
-        // 過濾空值
-        $data = array_filter($data, function ($value) {
-            return !is_null($value) && $value != '';
-        });
-
-        if (!empty($data))
-            $user->update($data);
-        
-        return response()->json([
-            'user' => $user->load('roles')
-        ]);
-    }
-
-    public function UpdateAvatar(Request $req)
-    {
-        $req->validate([
-            'avatar' => 'required|image|mimes:jpeg,png,jpg|max:2048'
-        ]);
-
-        $user = Auth::user();
+        $data = collect($req->only(['name', 'nick_name', 'address']))
+        ->filter(fn($value) => !is_null($value) && $value !== '')
+        ->toArray();
 
         if ($req->hasFile('avatar')){
             // 刪除舊頭像避免浪費空間
@@ -106,15 +95,12 @@ class UserController extends Controller
                 Storage::disk('public')->delete($user->avatar);
             }
 
-            $path = $req->file('avatar')->store('avatars', 'public');
-            
-            $user->update(['avatar' => $path]);
-
-            return response()->json([
-                'user' => $user->load('roles')
-            ]);
+            $data['avatar'] = $req->file('avatar')->store('avatars', 'public');
         }
 
-        return response()->json(['error' => '圖片上船失敗'], 400);
+        if (!empty($data))
+            $user->update($data);
+        
+        return response()->json($user->load('roles'));
     }
 }
