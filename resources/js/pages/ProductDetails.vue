@@ -376,6 +376,7 @@
                                         type="number"
                                         v-model.number="amount"
                                         class="w-12 h-8 text-center focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                        @input="AmountInput(index)"
                                     />
 
                                     <button
@@ -652,37 +653,7 @@
             </div>
             <!-- 商品描述 -->
 
-            <!-- 彈窗 -->
-            <transition name="slide-down">
-                <div
-                    v-if="showToast"
-                    class="fixed top-5 left-0 right-0 z-[100] flex justify-center pointer-events-none"
-                >
-                    <div
-                        class="bg-white border-l-4 border-green-500 shadow-2xl rounded-r-lg px-6 py-4 flex items-center gap-3 min-w-[300px]"
-                    >
-                        <div class="bg-green-100 p-1.5 rounded-full">
-                            <svg
-                                class="w-5 h-5 text-green-600"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M5 13l4 4L19 7"
-                                />
-                            </svg>
-                        </div>
-                        <div>
-                            {{ toastContent }}
-                        </div>
-                    </div>
-                </div>
-            </transition>
-            <!-- 彈窗 -->
+            <Toast ref="toast" />
         </main>
     </div>
 </template>
@@ -694,6 +665,7 @@ import router from "../router";
 import { AuthStore } from "../store/auth";
 import { onClickOutside, useWindowSize } from "@vueuse/core";
 import axios from "axios";
+import Toast from "../components/Toast.vue";
 
 const { width } = useWindowSize();
 const auth = AuthStore();
@@ -707,21 +679,14 @@ const httpHeaders = {
     },
 };
 
-//#region 彈窗
-const showToast = ref(false);
-const toastContent = ref("");
-let toastTimeout = ref(null);
-const Toast = (content) => {
-    showToast.value = true;
-    toastContent.value = content;
-    if (toastTimeout.value) clearTimeout(toastTimeout.value);
-    toastTimeout.value = setTimeout(() => {
-        showToast.value = false;
-        toastContent.value = "";
-        toastTimeout.value = null;
-    }, 1500);
+const AmountInput = (index) => {
+    const product = carts.value[index];
+    product.amount = String(product.amount).replace(/[^0-9]/g, "");
+    if (product.amount > product.productStock)
+        product.amount = product.productStock;
 };
-//#endregion
+
+const toast = ref(null);
 
 //#region 便利貼開關用
 const serviceRef = ref(null);
@@ -786,7 +751,7 @@ const HandleCopyLink = () => {
     const url = window.location.href;
     // 執行複製動作
     navigator.clipboard.writeText(url).then(() => {
-        Toast("已複製商品連結");
+        toast.value.Show("已複製商品連結");
     });
 };
 //#endregion
@@ -822,18 +787,18 @@ const AddToCart = async () => {
             },
             httpHeaders,
         );
-        Toast(res.data);
+        toast.value.Show(res.data);
     } catch (err) {
         if (err.response) {
             if (err.response.status === 500) return;
             if (err.response.status === 401) router.push("/login");
             // 如果是 422 (例如後端檢查購物車已有商品)，跳後端給的訊息
-            Toast(err.response.data);
+            toast.value.Show(err.response.data, true);
             return;
         }
 
         if (typeof err === "string") {
-            Toast(err);
+            toast.value.Show(err, true);
         } else {
             console.error("意外錯誤:", err);
         }
@@ -845,7 +810,7 @@ onMounted(async () => {
     try {
         const res = await axios.get(`/api/product/details/${route.params.id}`);
         productData.value = res.data;
-        console.log(res.data);
+        // console.log(res.data);
         CategoriesHandle();
         ImagesHandle();
     } catch (err) {

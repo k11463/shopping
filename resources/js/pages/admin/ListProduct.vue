@@ -193,71 +193,16 @@
             </div>
         </div>
 
-        <Transition name="fade">
-            <div
-                v-show="isSuccessModalOpen"
-                class="fixed inset-0 z-[200] flex items-center justify-center p-4"
-            >
-                <div
-                    class="absolute inset-0 bg-black/60 backdrop-blur-sm"
-                    @click="ModalCancel"
-                ></div>
-                <div
-                    class="relative w-full max-w-md bg-white rounded-lg shadow-2xl p-6 md:p-8 text-center"
-                >
-                    <div
-                        class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-10 w-10"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="3"
-                                d="M5 13l4 4L19 7"
-                            />
-                        </svg>
-                    </div>
-                    <h3 class="text-2xl font-bold text-gray-800 mb-2">
-                        {{ editMode ? "更新成功" : "刊登成功" }}
-                    </h3>
-                    <p class="text-gray-400 mb-8">
-                        {{
-                            editMode
-                                ? "您的商品已更新成功!"
-                                : "您的商品已成功上架，現在可以在商城中查看了。"
-                        }}
-                    </p>
-                    <div
-                        class="flex flex-col md:flex-row gap-4 mt-8 justify-center items-center"
-                    >
-                        <router-link
-                            to="/admin/product/management"
-                            class="w-full md:w-auto"
-                        >
-                            <button
-                                class="w-full md:w-[160px] py-3 bg-white border border-gray-200 text-gray-600 rounded-sm font-bold hover:bg-gray-50 transition-colors cursor-pointer"
-                            >
-                                管理商品
-                            </button>
-                        </router-link>
+        <CustomButtonModel
+            v-model:open="isSuccessModalOpen"
+            :title="modalConfigs.title"
+            :content="modalConfigs.content"
+            :buttons="modalConfigs.buttons"
+            :outClickAction="ManageProduct"
+            @next="Next"
+        />
 
-                        <button
-                            v-if="!editMode"
-                            @click="CreateNextProduct"
-                            class="w-full md:w-[160px] py-3 bg-[#BF0000] text-white rounded-sm font-bold shadow-lg hover:bg-[#990000] transition-transform active:scale-95 cursor-pointer"
-                        >
-                            繼續刊登
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </Transition>
+        <ToastComponent ref="Toast" />
     </main>
 </template>
 
@@ -308,11 +253,13 @@ import {
     onBeforeUnmount,
     watch,
 } from "vue";
-import { AuthStore } from "../store/auth";
+import { AuthStore } from "../../store/auth";
 import axios from "axios";
 import draggable from "vuedraggable";
 import { useRoute } from "vue-router";
-import router from "../router";
+import router from "../../router";
+import CustomButtonModel from "../../components/CustomButtonModel.vue";
+import ToastComponent from "../../components/Toast.vue";
 
 const auth = AuthStore();
 const route = useRoute();
@@ -393,7 +340,7 @@ const OnProductImageChange = (e) => {
 
     files.forEach((file) => {
         if (productImages.value.length >= 5) {
-            alert("最多只能上傳5張圖片");
+            toast.value.Show("最多只能上傳5張圖片", true);
             return;
         }
 
@@ -476,14 +423,10 @@ const HandleCreateProduct = async () => {
     formData.append("stock", productForm.stock);
     formData.append("category_id", productForm.category_id);
     formData.append("description", productForm.description);
-
-    // if (editMode.value) {
-
-    // }
     formData.append("_method", "PUT");
 
     try {
-        // 注意：更新商品建議用 POST 並帶上 _method: 'PUT'，因為 FormData 不支援原生 PUT
+        // 更新商品建議用 POST 並帶上 _method: 'PUT'，因為 FormData 不支援原生 PUT
         const url = editMode.value
             ? `/api/store_or_update_product/${route.params.id}`
             : "/api/store_or_update_product";
@@ -495,17 +438,33 @@ const HandleCreateProduct = async () => {
         });
         isSuccessModalOpen.value = true;
     } catch (err) {
-        alert(
+        toast.value.Show(
             Object.values(err.response.data.errors)
                 .flat()
                 .map((msg) => msg.replace("。", ""))
                 .join("、"),
+            true,
         );
     }
 };
 //#endregion
 
 //#region success modal
+const ManageProduct = () => {
+    router.push("/admin/product/management");
+};
+const modalConfigs = ref({
+    open: false,
+    title: "",
+    content: "",
+    buttons: [
+        {
+            name: "管理商品",
+            color: "",
+            next: ManageProduct,
+        },
+    ],
+});
 const isSuccessModalOpen = ref(false);
 const CreateNextProduct = () => {
     isSuccessModalOpen.value = false;
@@ -516,18 +475,24 @@ const CreateNextProduct = () => {
     productForm.category_id = 0;
     productImages.value = [];
 };
-const ModalCancel = () => {
-    if (editMode.value) {
-        router.push("/admin/product/management");
-    }
-    CreateNextProduct();
+const Next = (next) => {
+    next();
 };
+// const modalButtons = ref([
+//     {
+//         name: "管理商品",
+//         color: "",
+//         next: ManageProduct,
+//     },
+// ]);
 //#endregion
 
 //#region 更新區塊
 const editMode = ref(false);
 const deletedImageIds = ref([]);
 //#endregion
+
+const toast = ref(null);
 
 watch(
     () => route.path,
@@ -544,8 +509,18 @@ onMounted(async () => {
         console.log(err);
     }
 
+    editMode.value = !route.path.includes("edit");
+    modalConfigs.value.title = editMode.value ? "更新成功" : "刊登成功";
+    modalConfigs.value.content = editMode
+        ? "您的商品已更新成功!"
+        : "您的商品已成功上架，現在可以在商城中查看了。";
+
     if (!route.path.includes("edit")) {
-        editMode.value = false;
+        modalConfigs.value.buttons.unshift({
+            name: "繼續刊登",
+            color: "red",
+            next: CreateNextProduct,
+        });
         return;
     }
 

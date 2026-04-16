@@ -124,46 +124,15 @@
             </div>
         </div>
 
-        <!-- 彈窗 -->
-        <transition name="slide-down">
-            <div
-                v-if="showToast"
-                class="fixed top-5 left-0 right-0 z-[100] flex justify-center pointer-events-none"
-            >
-                <div
-                    class="bg-white border-l-4 border-green-500 shadow-2xl rounded-r-lg px-6 py-4 flex items-center gap-3 min-w-[300px]"
-                >
-                    <div class="bg-green-100 p-1.5 rounded-full">
-                        <svg
-                            class="w-5 h-5 text-green-600"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M5 13l4 4L19 7"
-                            />
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-sm font-bold text-gray-800">更新成功</p>
-                        <p class="text-xs text-gray-500">
-                            商場設定已同步至資料庫
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </transition>
+        <ToastComponent ref="Toast" />
     </main>
 </template>
 
 <script setup>
 import { ref, reactive, onMounted, computed } from "vue";
-import { AuthStore } from "../store/auth";
+import { AuthStore } from "../../store/auth";
 import axios from "axios";
+import ToastComponent from "../../components/Toast.vue";
 
 const auth = AuthStore();
 const isLoading = ref(false);
@@ -219,13 +188,7 @@ const ShopImagePreview = computed(() => {
 });
 
 //#endregion 彈窗
-const showToast = ref(false);
-const RunToast = () => {
-    showToast.value = true;
-    setTimeout(() => {
-        showToast.value = false;
-    }, 1500);
-};
+const toast = ref(null);
 //#endregion
 
 // 取得初始資料
@@ -253,7 +216,7 @@ const OnAvatarChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-        alert("檔案過大(限2MB)");
+        toast.value.Show("檔案過大(限2MB)", true);
         return;
     }
     selectedFile.value = file;
@@ -278,11 +241,11 @@ const HandleUpdateShop = async () => {
         });
         shopData.value = res.data;
         HandleBusinessHours();
-        RunToast();
+        toast.value.Show("更新賣場資料成功");
     } catch (err) {
         // console.log(err.response.data.errors.flat());
         if (err.response.status == 422)
-            alert(err.response.data.message.split("。")[0]);
+            toast.value.Show(err.response.data.message.split("。")[0], true);
     } finally {
         ResetImageArea();
         form.name = "";

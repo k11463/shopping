@@ -11,8 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('products', function (Blueprint $table) {
-            $table->unsignedInteger('sold')->default(0)->change();
+        Schema::create('order_statuses', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('order_id')->constrained()->onDelete('cascade');
+            $table->unsignedTinyInteger('status');
+            $table->timestamp('status_time')->useCurrent();
         });
     }
 
@@ -21,8 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('products', function (Blueprint $table) {
-             $table->unsignedInteger('sold')->change();
-        });
+        Schema::dropIfExists('order_statuses');
     }
 };

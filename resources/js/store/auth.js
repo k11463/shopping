@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import axios from "axios";
+import router from "../router";
 
 export const AuthStore = defineStore("auth", {
     state: () => ({
@@ -29,8 +30,7 @@ export const AuthStore = defineStore("auth", {
                 });
                 this.user = res.data;
             } catch (err) {
-                console.log("AuthStore錯誤" + err.response);
-                this.Logout();
+                // console.log("AuthStore錯誤" + err.response);
             }
         },
         UpdateUser(user) {

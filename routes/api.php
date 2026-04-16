@@ -3,10 +3,12 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CaterogyController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OtpController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ShopController;
 use App\Http\Controllers\Api\UserController;
+use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
@@ -45,4 +47,12 @@ Route::middleware('auth:sanctum')->group(function() {
     Route::get('/user/carts', [CartController::class, 'GetUserCarts']);
     Route::post('/user/cart/create', [CartController::class, 'AddProductToCart']);
     Route::post('/user/cart/check_product_in_cart', [CartController::class, 'CheckProductInCart']);
+    Route::delete('/user/cart/remove/{productID}', [CartController::class, 'RemoveProductInCart']);
+});
+
+// Order
+Route::middleware('auth:sanctum')->group(function() {
+    Route::get('/orders', [OrderController::class, 'GetOrders']);
+    Route::get('/order/{orderID}', [OrderController::class, 'GetOrderWithID']);
+    Route::post('/order/create', [OrderController::class, 'CreateOrder']);
 });

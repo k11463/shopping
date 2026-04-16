@@ -132,7 +132,7 @@
                                         </svg>
                                     </router-link>
                                     <button
-                                        @click="DeleteProduct(product?.id)"
+                                        @click="RemovedProduct(product?.id)"
                                         class="text-gray-400 hover:text-[#BF0000] cursor-pointer"
                                     >
                                         <svg
@@ -235,7 +235,7 @@
             </div>
         </div>
 
-        <Transition
+        <!-- <Transition
             enter-active-class="transition duration-200 ease-out"
             enter-from-class="transform scale-95 opacity-0"
             enter-to-class="transform scale-100 opacity-100"
@@ -274,13 +274,21 @@
                     </div>
                 </div>
             </div>
-        </Transition>
+        </Transition> -->
+
+        <ConfirmModel
+            v-model:open="modalConfigs.open"
+            :title="modalConfigs.title"
+            :content="modalConfigs.content"
+            @confirm="modalConfigs.confirm"
+        />
     </main>
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, reactive, ref, toRaw } from "vue";
-import { AuthStore } from "../store/auth";
+import { onMounted, onUnmounted, reactive, ref } from "vue";
+import { AuthStore } from "../../store/auth";
+import ConfirmModel from "../../components/ConfirmModel.vue";
 import axios from "axios";
 
 const auth = AuthStore();
@@ -348,26 +356,30 @@ const RunLoading = (ms) => {
 
 const products = ref([]);
 
-const showDeleteModal = ref(false);
-const deleteProductIDTemp = ref(-1);
-const DeleteProduct = (productID) => {
-    deleteProductIDTemp.value = productID;
-    showDeleteModal.value = true;
+const modalConfigs = ref({
+    open: false,
+    title: "",
+    content: "",
+    confirm: null,
+});
+const removedProductID = ref(null);
+const RemovedProduct = (productID) => {
+    removedProductID.value = productID;
+    modalConfigs.value.open = true;
+    modalConfigs.value.title = "移除商品確認";
+    modalConfigs.value.content = "您確定要移除這項商品嗎？此動作將無法復原。";
+    modalConfigs.value.confirm = () => HandleRemovedProduct();
 };
-const CancelDelete = () => {
-    showDeleteModal.value = false;
-    deleteProductIDTemp.value = -1;
-};
-const HandleDeleteProduct = async () => {
+
+const HandleRemovedProduct = async () => {
     try {
         await axios.delete(
-            `/api/product/delete/${deleteProductIDTemp.value}`,
+            `/api/product/delete/${removedProductID.value}`,
             httpHeaders,
         );
         products.value = products.value.filter(
-            (p) => p.id !== deleteProductIDTemp.value,
+            (p) => p.id !== removedProductID.value,
         );
-        CancelDelete();
     } catch (err) {
         console.log(err);
     }
@@ -376,13 +388,6 @@ const HandleDeleteProduct = async () => {
 onMounted(async () => {
     FetchProducts(); // 初始載入
     window.addEventListener("scroll", HandleScroll);
-    // try {
-    //     const res = await axios.get("/api/user/products", httpHeaders);
-    //     products.value = res.data;
-    //     // console.log(toRaw(products.value));
-    // } catch (err) {
-    //     console.log(err);
-    // }
 });
 
 onUnmounted(() => {

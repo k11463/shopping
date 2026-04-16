@@ -101,7 +101,7 @@ const menuItems = reactive([
         name: "buyer",
         displayName: "買家中心",
         subMenus: [
-            { displayName: "全部訂單", link: "#" },
+            { displayName: "全部訂單", link: "orders" },
             { displayName: "購物車", link: "user/cart" },
             { displayName: "待付款", link: "#" },
             { displayName: "已出貨", link: "#" },

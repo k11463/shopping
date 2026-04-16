@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\Product;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class CartController extends Controller
 {
@@ -30,20 +32,44 @@ class CartController extends Controller
         $productID = $req->productID;
         $amount = $req->amount;
 
-        // 找出商品部確認庫存是否足夠
-        $product = Product::find($productID);
-        if (!$product) return response()->json("找不到該商品", 422);
+        try{
+            return DB::transaction(function () use ($user, $productID, $amount) {
+                // 找出商品部確認庫存是否足夠
+                $product = Product::find($productID);
+                if (!$product) throw new \Exception("找不到該商品");
 
-        if ($amount > $product->stock) return response()->json("庫存不足，目前庫存僅剩 {$product->stock} 件", 422);
+                if ($amount > $product->stock) throw new \Exception("庫存不足，目前庫存僅剩 {$product->stock} 件");
 
-        Cart::updateOrCreate(
-            [
-                'user_id' => $user->id,
-                'product_id' => $productID,
-                'amount_at_added' => $amount
-            ],
-        );
+                Cart::updateOrCreate(
+                    [
+                        'user_id' => $user->id,
+                        'product_id' => $productID,
+                        'amount_at_added' => $amount
+                    ],
+                );
 
-        return response()->json("商品已加入購物車");
+                return response()->json("商品已加入購物車");
+            });
+        }
+        catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 400);
+        }
+    }
+
+    public function RemoveProductInCart($productID)
+    {
+        try {
+            return DB::transaction(function () use ($productID) {
+                $deleted = DB::table('carts')->where('product_id', $productID)->delete();
+
+                if ($deleted === 0)
+                    throw new \Exception("找不到該商品，無法移除", 422);
+
+                return response()->json("成功將商品從購物車移除");
+            });
+        }
+        catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 400);
+        }
     }
 }

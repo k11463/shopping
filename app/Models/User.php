@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory; // DatabaseSeeder生成se
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * @mixin \Illuminate\Database\Eloquent\Builder
+ */
 class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens;

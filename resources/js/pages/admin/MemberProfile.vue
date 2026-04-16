@@ -287,46 +287,16 @@
         </Transition>
 
         <!-- 彈窗 -->
-        <transition name="slide-down">
-            <div
-                v-if="showToast"
-                class="fixed top-5 left-0 right-0 z-[100] flex justify-center pointer-events-none"
-            >
-                <div
-                    class="bg-white border-l-4 border-green-500 shadow-2xl rounded-r-lg px-6 py-4 flex items-center gap-3 min-w-[300px]"
-                >
-                    <div class="bg-green-100 p-1.5 rounded-full">
-                        <svg
-                            class="w-5 h-5 text-green-600"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M5 13l4 4L19 7"
-                            />
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="text-sm font-bold text-gray-800">更新成功</p>
-                        <p class="text-xs text-gray-500">
-                            商場設定已同步至資料庫
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </transition>
+        <ToastComponent ref="Toast" />
         <!-- 彈窗 -->
     </main>
 </template>
 
 <script setup>
 import { ref, reactive, watch, computed, onMounted } from "vue";
-import { AuthStore } from "../store/auth";
+import { AuthStore } from "../../store/auth";
 import axios from "axios";
+import ToastComponent from "../../components/Toast.vue";
 
 const auth = AuthStore();
 
@@ -377,7 +347,7 @@ const CloseActiveModal = () => {
 
 const HandleSendVerification = async () => {
     if (!userInput.value) {
-        alert(`請輸入${modalConfig[modalType.value].type}`);
+        toast.value.Show(`請輸入${modalConfig[modalType.value].type}`, true);
         return;
     }
     try {
@@ -388,7 +358,10 @@ const HandleSendVerification = async () => {
         modalStep.value = 2; // 發送成功，跳轉到輸入驗證碼
     } catch (err) {
         console.log(err);
-        alert(Object.values(err.response.data.errors).flat().join(" "));
+        toast.value.Show(
+            Object.values(err.response.data.errors).flat().join(" "),
+            true,
+        );
     } finally {
         isLoading.value = false;
     }
@@ -398,7 +371,7 @@ const HandleSubmitVerify = async () => {
     isLoading.value = true;
     try {
         if (!verificationCode.value) {
-            alert("請輸入驗證碼");
+            toast.value.Show("請輸入驗證碼", true);
             return;
         }
         const res = await axios.post(
@@ -416,7 +389,6 @@ const HandleSubmitVerify = async () => {
         modalStep.value = 3;
     } catch (err) {
         console.log(err.response.errors);
-        // alert("驗證碼錯誤或已過期");
     } finally {
         isLoading.value = false;
     }
@@ -453,7 +425,7 @@ const OnAvatarChange = (e) => {
     if (!file) return;
 
     if (file.size > 2 * 1024 * 1024) {
-        alert("檔案過大，請選擇2MB以下的圖片");
+        toast.value.Show("檔案過大，請選擇2MB以下的圖片", true);
         return;
     }
 
@@ -521,10 +493,13 @@ const HandleUpdateProfile = async () => {
         form.nick_name = "";
         form.name = "";
         form.address = "";
-        RunToast();
+        toast.value.Show("使用者資料更新成功");
     } catch (err) {
         console.log(Object.values(err.response.data.errors).flat().join(" "));
-        alert(Object.values(err.response.data.errors).flat().join(" "));
+        toast.value.Show(
+            Object.values(err.response.data.errors).flat().join(" "),
+            true,
+        );
     } finally {
         ClearImageData();
     }
@@ -545,13 +520,7 @@ onMounted(() => {
 //#endregion
 
 //#endregion 彈窗
-const showToast = ref(false);
-const RunToast = () => {
-    showToast.value = true;
-    setTimeout(() => {
-        showToast.value = false;
-    }, 1500);
-};
+const toast = ref(null);
 //#endregion
 </script>
 

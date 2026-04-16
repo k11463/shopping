@@ -3,13 +3,15 @@ import Home from "../pages/Home.vue";
 import Login from "../pages/Login.vue";
 import Register from "../pages/Register.vue";
 import AdminPanel from "../pages/AdminPanel.vue";
-import MemberProfile from "../components/MemberProfile.vue";
-import ListProduct from "../components/ListProduct.vue";
+import MemberProfile from "../pages/admin/MemberProfile.vue";
+import ListProduct from "../pages/admin/ListProduct.vue";
 import { AuthStore } from "../store/auth";
-import ProductManagement from "../components/ProductManagement.vue";
+import ProductManagement from "../pages/admin/ProductManagement.vue";
 import ProductDetails from "../pages/ProductDetails.vue";
-import ShopProfile from "../components/ShopProfile.vue";
-import Cart from "../components/Cart.vue";
+import ShopProfile from "../pages/admin/ShopProfile.vue";
+import Cart from "../pages/admin/Cart.vue";
+import Order from "../pages/admin/Order.vue";
+import OrderList from "../pages/admin/OrderList.vue";
 
 const routes = [
     { path: "/", component: Home },
@@ -26,6 +28,8 @@ const routes = [
             { path: "product/edit/:id", component: ListProduct },
             { path: "product/management", component: ProductManagement },
             { path: "user/cart", component: Cart },
+            { path: "orders", component: OrderList },
+            { path: "order/:id", component: Order },
         ],
     },
     { path: "/product/details/:id", component: ProductDetails },
@@ -37,15 +41,12 @@ const router = createRouter({
 });
 
 // Auth check middleware
-router.beforeEach((to, from) => {
+router.beforeEach(async (to, from) => {
     const auth = AuthStore();
-    const isAuthRequired = to.matched.some(
-        (record) => record.meta.requiresAuth,
-    );
-    const isAuthenticated = !!auth.token;
-
-    if (isAuthRequired && !isAuthenticated) {
-        return { path: "/login" }; // 沒登入踢回登入頁面
+    try {
+        if (to.meta.requiresAuth) await auth.FetchUser();
+    } catch (err) {
+        console.log("router beforeach err:" + err);
     }
 
     return true;

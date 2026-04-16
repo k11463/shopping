@@ -13,14 +13,14 @@ return new class extends Migration
     {
         Schema::create('products', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('shop_id')->constrained()->onDelete('cascade');
             $table->foreignId('category_id')->nullable()->constrained()->onDelete('set null');
             $table->string('title');
             $table->longText('description');
             $table->bigInteger('price')->default(0);
             $table->integer('stock')->default(0); // 庫存
             $table->string('status')->default('active'); // 狀態: 上架中、草稿、下架
-            $table->unsignedInteger('sold');
+            $table->unsignedInteger('sold')->default(0);
             $table->timestamps();
         });
     }
