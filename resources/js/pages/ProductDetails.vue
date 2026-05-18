@@ -400,17 +400,15 @@
                         </div>
                     </div>
 
-                    <div
-                        class="flex gap-4 pt-8"
-                        v-if="auth?.user?.id !== productData?.shop.user?.id"
-                    >
+                    <div class="flex gap-4 pt-8" v-if="!CheckIsSeller">
                         <button
-                            @click="AddToCart"
+                            @click="AddToCart()"
                             class="flex-1 md:flex-none md:w-52 py-3.5 border border-[#BF0000] text-[#BF0000] bg-red-50 hover:bg-red-100 font-bold rounded-sm transition flex items-center justify-center cursor-pointer"
                         >
                             加入購物車
                         </button>
                         <button
+                            @click="AddToCart(true)"
                             class="flex-1 md:flex-none md:w-52 py-3.5 bg-[#BF0000] text-white hover:bg-red-700 font-bold rounded-sm shadow-md transition cursor-pointer"
                         >
                             直接購買
@@ -578,23 +576,25 @@
                         <!-- 營業時間 -->
                         <div class="flex justify-between items-center text-sm">
                             <span class="text-gray-500">商品評價</span>
-                            <span class="text-[#BF0000]">129.5萬</span>
+                            <span class="text-[#BF0000]">{{
+                                productData?.shop?.comments?.length
+                            }}</span>
                         </div>
                         <div class="flex justify-between items-center text-sm">
                             <span class="text-gray-500">商品數量</span>
-                            <span class="text-[#BF0000]">405</span>
-                        </div>
-                        <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-500">回應率</span>
-                            <span class="text-[#BF0000]">100%</span>
+                            <span class="text-[#BF0000]">{{
+                                productData?.shop?.products?.length
+                            }}</span>
                         </div>
                         <div class="flex justify-between items-center text-sm">
                             <span class="text-gray-500">加入時間</span>
-                            <span class="text-[#BF0000]">9年 前</span>
+                            <span class="text-[#BF0000]">{{
+                                shopCratedAt
+                            }}</span>
                         </div>
                         <div class="flex justify-between items-center text-sm">
                             <span class="text-gray-500">粉絲</span>
-                            <span class="text-[#BF0000]">171.4萬</span>
+                            <span class="text-[#BF0000]">999</span>
                         </div>
                     </div>
                 </div>
@@ -653,19 +653,146 @@
             </div>
             <!-- 商品描述 -->
 
+            <!-- 商品評價 -->
+            <div
+                class="max-w-7xl mx-auto mt-6 bg-white border border-gray-200 rounded-sm shadow-sm overflow-hidden"
+            >
+                <div
+                    class="flex items-center border-b border-gray-100 px-6 py-4"
+                >
+                    <div class="w-1.5 h-6 bg-[#BF0000] mr-3"></div>
+                    <h2 class="text-gray-800 font-bold text-xl tracking-wider">
+                        商品評價
+                    </h2>
+                </div>
+
+                <div class="p-8">
+                    <div
+                        class="border border-[#EEEEEE] p-6 mb-8 flex flex-col gap-6"
+                    >
+                        <div class="flex items-center align-center gap-4">
+                            <div
+                                class="text-[26px] font-bold text-[#BF0000] leading-none"
+                            >
+                                {{ ratingAvg
+                                }}<span
+                                    class="text-[20px] text-[#BF0000] font-normal ml-1"
+                                    >/5</span
+                                >
+                            </div>
+                            <RatingStar
+                                :rating="Number(ratingAvg)"
+                                :size="18"
+                            />
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 text-[13px]">
+                            <button
+                                v-for="button in reviewButtons"
+                                @click="button.onClick"
+                                class="px-4 py-1.5 font-bold border border-[#D1D1D1] text-[#BF0000] bg-white rounded-sm cursor-pointer"
+                            >
+                                {{ button.name }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 評論區塊 -->
+                    <div class="space-y-8">
+                        <div
+                            v-for="review in reviews"
+                            class="flex gap-4 pb-8 border-b border-dashed border-gray-200 last:border-0 last:pb-0"
+                        >
+                            <div class="flex-shrink-0 pt-1">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-gray-200 overflow-hidden border border-gray-100"
+                                >
+                                    <img
+                                        v-if="review.buyer?.avatar"
+                                        :src="`/storage/${review.buyer.avatar}`"
+                                        class="w-full h-full object-cover"
+                                    />
+                                    <svg
+                                        v-else
+                                        class="w-full h-full text-gray-400 p-2"
+                                        fill="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+                                        />
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="flex-grow">
+                                <div class="flex flex-col mb-1">
+                                    <span
+                                        class="text-[14px] text-gray-600 font-medium"
+                                        >{{ review.buyer?.name }}</span
+                                    >
+                                    <div class="flex">
+                                        <RatingStar
+                                            :rating="review.rating"
+                                            :size="12"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div class="text-[12px] text-gray-400 mb-3">
+                                    {{ review.created_at }} | 規格: 沒有規格
+                                </div>
+
+                                <p
+                                    class="text-[14px] leading-relaxed text-gray-700 mb-4"
+                                >
+                                    {{ review.content }}
+                                </p>
+
+                                <div
+                                    class="flex gap-2 mb-4"
+                                    v-if="review.images?.length > 0"
+                                >
+                                    <img
+                                        v-for="img in review.images"
+                                        :src="`/storage/${img.path}`"
+                                        class="w-20 h-20 bg-gray-100 border border-gray-200 rounded-sm object-cover"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        v-if="loadingReviews"
+                        class="flex flex-col items-center justify-center py-8 gap-2"
+                    >
+                        <div
+                            class="w-6 h-6 border-2 border-gray-300 border-t-red-500 rounded-full animate-spin"
+                        ></div>
+                        <span class="text-[12px] text-gray-400"
+                            >正在加載評論...</span
+                        >
+                    </div>
+                </div>
+            </div>
+            <!-- 商品評價 -->
+
             <Toast ref="toast" />
         </main>
     </div>
 </template>
 
 <script setup>
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
 import router from "../router";
 import { AuthStore } from "../store/auth";
-import { onClickOutside, useWindowSize } from "@vueuse/core";
+import { objectPick, onClickOutside, useWindowSize } from "@vueuse/core";
 import axios from "axios";
 import Toast from "../components/Toast.vue";
+import RatingStar from "../components/RatingStar.vue";
+import { isNumber } from "element-plus/es/utils/types.mjs";
+import { fa } from "element-plus/es/locale/index.mjs";
 
 const { width } = useWindowSize();
 const auth = AuthStore();
@@ -678,6 +805,11 @@ const httpHeaders = {
         Authorization: `${auth.token_type} ${auth.token}`,
     },
 };
+
+const CheckIsSeller = computed(() => {
+    if (!auth.user || !productData.value) return true;
+    return auth.user?.id === productData.value?.shop?.owner?.id;
+});
 
 const AmountInput = (index) => {
     const product = carts.value[index];
@@ -756,14 +888,12 @@ const HandleCopyLink = () => {
 };
 //#endregion
 
-const CheckLogin = () => {
-    if (auth.token === null) router.push("/login");
-};
+//#region 購物車
 const CheckProductIsInCart = async () => {
     try {
         return new Promise((resolve) => {
             const res = axios.post(
-                "/api/user/cart/check_product_in_cart",
+                "/api/user/cart/check_product_exist",
                 {
                     productID: productData.value.id,
                 },
@@ -775,8 +905,7 @@ const CheckProductIsInCart = async () => {
         console.log(err);
     }
 };
-const AddToCart = async () => {
-    CheckLogin();
+const AddToCart = async (buyNow = false) => {
     try {
         await CheckProductIsInCart();
         const res = await axios.post(
@@ -788,12 +917,45 @@ const AddToCart = async () => {
             httpHeaders,
         );
         toast.value.Show(res.data);
+        if (buyNow) {
+            router.push({
+                path: "/admin/user/cart",
+                state: { productID: productData.value.id },
+            });
+        }
     } catch (err) {
         if (err.response) {
             if (err.response.status === 500) return;
-            if (err.response.status === 401) router.push("/login");
-            // 如果是 422 (例如後端檢查購物車已有商品)，跳後端給的訊息
-            toast.value.Show(err.response.data, true);
+            if (
+                err.response.status === 422 &&
+                err.response.data.msg === "購物車已有此商品"
+            ) {
+                if (buyNow) {
+                    const data = err.response.data.data;
+                    // console.log(err.response.data.data);
+                    try {
+                        if (data.amount !== amount) {
+                            await axios.post(
+                                "/api/user/cart/update_product_amount",
+                                {
+                                    productID: productData.value.id,
+                                    amount: amount.value,
+                                },
+                                httpHeaders,
+                            );
+                            // 到cart時可以使用window.history.state.productID取得 優點:網址列乾淨
+                            router.push({
+                                path: "/admin/user/cart",
+                                state: { productID: productData.value.id },
+                            });
+                        }
+                    } catch (err) {
+                        console.log(err);
+                    }
+                } else {
+                    toast.value.Show(err.response.data, true);
+                }
+            }
             return;
         }
 
@@ -804,18 +966,135 @@ const AddToCart = async () => {
         }
     }
 };
+//#endregion
+
+//#region  評價區塊
+const ratingAvg = ref(0);
+const reviews = ref([]);
+const loadingReviews = ref(false);
+const reviewButtons = ref([
+    {
+        name: "全部評論",
+        onClick: () => SwitchReview(0),
+    },
+]);
+// const rate = ref(0);
+const reviewURL = ref("");
+const SwitchReview = (rate) => {
+    if (!isNumber(rate)) {
+        console.log("rate必須是數字");
+        return;
+    }
+
+    if (rate < -1 || rate > 5) return;
+
+    reviews.value = [];
+    if (rate >= 1 && rate <= 5) {
+        // 1*~5*
+        reviewURL.value = `/api/product/reviews/${productData.value.id}/${rate}`;
+    } else if (rate == 0) {
+        // 全部評論
+        reviewURL.value = `/api/product/reviews/${productData.value.id}`;
+    } else if (rate == -1) {
+        // 有附照片
+        reviewURL.value = `/api/product/reviews/${productData.value.id}/has_images`;
+    }
+    LoadhReview();
+};
+const LoadhReview = async () => {
+    // console.log("reviewURL\n" + reviewURL.value);
+    try {
+        if (reviewURL.value === null) {
+            console.log("評論已經到底了");
+            return;
+        }
+        if (!loadingReviews.value) {
+            loadingReviews.value = true;
+            console.log(reviewURL.value);
+            const res = await axios.get(
+                reviewURL.value.replace(/^http:\/\//i, "https://"),
+            );
+            reviewURL.value = res.data.next_page_url;
+            reviews.value.push(...res.data.data); // 將新評論併入舊評論中
+            loadingReviews.value = false;
+        }
+    } catch (err) {
+        if (err.response.status === 404) reviewURL.value = null;
+        console.log(err);
+    }
+};
+// 滾輪事件處理
+const HandleScroll = () => {
+    const height = document.documentElement.scrollHeight; // 網頁高度
+    const top = document.documentElement.scrollTop; // 往上滾的高度
+    const clientHeight = document.documentElement.clientHeight; // 螢幕高度
+    if (top + clientHeight >= height - 100) LoadhReview();
+};
+//#endregion
+
+// 賣家加入時間
+const shopCratedAt = computed(() => {
+    const created = new Date(productData.value?.shop.created_at);
+    const now = new Date();
+    const diffMs = now - created;
+
+    const diffInHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffInDays = Math.floor(diffInHours / 24);
+    const diffInMonths = Math.floor(diffInDays / 30);
+    const diffInYears = Math.floor(diffInDays / 365);
+
+    if (diffInHours < 1) {
+        return "1小時內";
+    } else if (diffInHours < 24) {
+        return `${diffInHours}小時前`;
+    } else if (diffInDays < 30) {
+        return `${diffInDays}天前`;
+    } else if (diffInDays < 365) {
+        return `${diffInMonths}個月前`;
+    } else {
+        return `${diffInYears}年前`;
+    }
+});
 
 onMounted(async () => {
     // 撈取商品資料
     try {
         const res = await axios.get(`/api/product/details/${route.params.id}`);
-        productData.value = res.data;
-        // console.log(res.data);
+        productData.value = res.data.product;
+        ratingAvg.value = res.data.ratingAvg;
+        // 轉陣列 EX:[ [ "3": 1 ], [ "5": 1 ] ] 3星評論1個 5星評論1個
+        const reviewRatings = Object.entries(
+            res.data.reviewRatings,
+        ).toReversed();
+        reviewRatings.forEach((val) => {
+            reviewButtons.value.push({
+                name: val[0] + `★ (${val[1]})`,
+                onClick: () => SwitchReview(Number(val[0])),
+            });
+            // console.log(val[0]);
+        });
+        // console.log(res.data.reviewHasImagesCount);
+        if (res.data.reviewHasImagesCount > 0) {
+            reviewButtons.value.push({
+                name: `附上照片 (${res.data.reviewHasImagesCount})`,
+                onClick: () => SwitchReview(-1),
+            });
+        }
+        console.log(productData.value);
         CategoriesHandle();
         ImagesHandle();
+        // 讀取評論
+        reviewURL.value = `/api/product/reviews/${productData.value.id}`;
+        LoadhReview();
+
+        // 評論滾輪監聽
+        window.addEventListener("scroll", HandleScroll);
     } catch (err) {
         console.log(err);
     }
+});
+onUnmounted(() => {
+    window.removeEventListener("scroll", HandleScroll);
 });
 
 const categories = ref([]);

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 /**
  * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin IdeHelperProduct
  */
 class Product extends Model
 {
@@ -42,7 +43,8 @@ class Product extends Model
     }
 
     protected $casts = [
-        'price' => 'integer'
+        'price' => 'integer',
+        'created_at' => 'datetime:Y-m-d H:i',
     ];
 
     protected static function booted()
@@ -56,5 +58,10 @@ class Product extends Model
     public function carts()
     {
         return $this->hasMany(Cart::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(OrderComment::class);
     }
 }

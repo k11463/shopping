@@ -43,7 +43,7 @@
                     >
                         <img
                             :src="
-                                product?.images[0]?.path
+                                product?.images?.length
                                     ? '/storage/' + product?.images[0]?.path
                                     : ''
                             "
@@ -52,7 +52,7 @@
                         <div
                             class="absolute top-0 left-0 bg-gray-800/60 text-white text-[10px] px-1.5 py-0.5"
                         >
-                            {{ product.category.name }}
+                            {{ product.category?.name }}
                         </div>
                     </div>
 
@@ -101,10 +101,12 @@ const searchStore = useSearchStore();
 
 onMounted(async () => {
     try {
-        const response = await axios.get("/api/products");
-        products.value = response.data;
+        const res = await axios.get("/api/products");
+        products.value = res.data;
+        console.log(res.data);
     } catch (error) {
         console.error("撈取失敗:", error);
+        console.log(error.response?.data); // 加這行看實際內容
     } finally {
         loading.value = false;
     }

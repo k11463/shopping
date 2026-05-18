@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin IdeHelperVerificationCode
  */
 class VerificationCode extends Model
 {

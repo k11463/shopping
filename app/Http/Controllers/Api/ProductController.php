@@ -28,12 +28,17 @@ class ProductController extends Controller
     public function StoreOrUpdateProduct(ProductStoreRequest $req, $productID = null)
     {
         if (!$req->user()->shop) {
-            return response()->json([
-                '找不到所屬商店資訊'
-            ], 403);
+            return response()->json(
+                '此賣家沒有商店權限，請洽管理員詢問'
+            , 403);
         }
 
         try {
+            $seller = Auth::user();
+            if (!$seller->name || !$seller->phone){
+                return response()->json('需至個人資料設定姓名及認證電話後才可刊登商品', 400);
+            }
+
             // 使用transaction可以讓中間步驟只要有一步驟失敗則全部失敗，防止有些步驟成功有些步驟失敗導致的畸形問題
             return DB::transaction(function() use ($req, $productID){
                 
@@ -121,9 +126,24 @@ class ProductController extends Controller
     {
         $product = $productID->load(['images' => function($query){
             $query->orderBy('sort_order', 'asc');
-        }, 'shop.user', 'category.parents']);
-        
-        return response()->json($product);
+        }, 'shop.owner', 'category.parents', 'shop.comments', 'shop.products']);
+
+        $ratingAvg = $product->comments()->avg('rating') ?: 0;
+        // $ratingAvg = round($ratingAvg, 1); // 取至小數點第一位
+        $ratingAvg = number_format($ratingAvg, 1); // round的字串版本，可以將4.0轉成字串，否則只會回傳整數4
+
+        // 統計1~5星評價數量
+        // 使用 pluck 會得到類似 [5 => 10, 4 => 2] 的格式
+        $reviewRatings = $product->comments()
+        ->selectRaw('rating, count(*) as count')
+        ->groupBy('rating')
+        ->pluck('count', 'rating')
+        ->all();
+
+        $reviewHasImagesCount = $product->comments()->whereHas('images')->count();
+
+        return response()->json(['product' => $product, 'ratingAvg' => $ratingAvg,
+        'reviewRatings' => $reviewRatings, 'reviewHasImagesCount' => $reviewHasImagesCount]);
     }
 
     public function DeleteProduct(Product $productID)
@@ -147,5 +167,26 @@ class ProductController extends Controller
         catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 400);
         }
+    }
+
+    public function GetProductReviewsWithRate(Product $productID, $rate)
+    {
+        $product = $productID;
+        $reviews = $product->comments()->with(['buyer', 'images'])->where('rating', $rate)->latest()->simplePaginate(10);
+        return response()->json($reviews);
+    }
+
+    public function GetProductReviewsAll(Product $productID)
+    {
+        $product = $productID;
+        $reviews = $product->comments()->with(['buyer', 'images'])->latest()->simplePaginate(10);
+        return response()->json($reviews);
+    }
+
+    public function GetProductReviewsHasImages(Product $productID)
+    {
+        $product = $productID;
+        $reviews = $product->comments()->whereHas('images')->with(['buyer', 'images'])->latest()->simplePaginate(10);
+        return response()->json($reviews);
     }
 }

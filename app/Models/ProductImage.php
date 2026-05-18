@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin IdeHelperProductImage
  */
 class ProductImage extends Model
 {

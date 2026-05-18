@@ -462,10 +462,10 @@ const fields = computed(() => [
         placeholder: user.name || "請輸入您的真實姓名",
     },
     {
-        label: "收貨地址",
+        label: "住家地址",
         key: "address",
         type: "text",
-        placeholder: user.address || "請輸入常用收貨地址",
+        placeholder: user.address || "請輸入住家地址",
     },
 ]);
 const form = reactive({

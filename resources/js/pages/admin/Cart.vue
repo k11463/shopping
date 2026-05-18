@@ -39,7 +39,7 @@
                         <input
                             type="checkbox"
                             v-model="item.selected"
-                            @change="UpdateOrderedItems(index)"
+                            @change="SelectedItems(index)"
                             class="w-5 h-5 md:w-4 md:h-4 accent-[#BF0000] cursor-pointer"
                         />
                     </div>
@@ -226,7 +226,9 @@ import { AuthStore } from "../../store/auth";
 import ConfirmModel from "../../components/ConfirmModel.vue";
 import router from "../../router";
 import Toast from "../../components/Toast.vue";
+import { CartStore } from "../../store/cart";
 
+const cartStore = CartStore();
 const auth = AuthStore();
 const httpHeaders = {
     headers: {
@@ -258,7 +260,7 @@ const HandleRemoveProduct = async (productID, productIndex) => {
             `/api/user/cart/remove/${productID}`,
             httpHeaders,
         );
-        Toast(res.data);
+        toast.value.Show(res.data);
         carts.value.splice(removedProductIndex, 1);
     } catch (err) {
         console.log(err);
@@ -289,25 +291,30 @@ const SelectedAll = () => {
         item.selected = selectedAll.value;
         if (selectedAll.value) {
             orderedItems.value.push(item);
+            cartStore.AddSelectedItem(item.productID);
         } else {
             orderedItems.value = [];
+            cartStore.RemoveSelectedItem(item.productID);
         }
     });
 };
-const UpdateOrderedItems = (index) => {
+const SelectedItems = (index) => {
     const item = carts.value[index];
     const checked = item.selected;
     if (checked) {
+        cartStore.AddSelectedItem(item.productID);
         if (!orderedItems.value.some((i) => i.productID === item.productID))
-            // 增加商品至待送出清單
             orderedItems.value.push(item);
     } else {
+        cartStore.RemoveSelectedItem(item.productID);
         if (orderedItems.value.some((i) => i.productID === item.productID))
-            // 將商品從待送出清單移除
             orderedItems.value = orderedItems.value.filter(
                 (i) => i.productID !== item.productID,
             );
     }
+};
+const InitOrderedItems = () => {
+    orderedItems.value = carts.value.filter((p) => p.selected);
 };
 //#endregion
 
@@ -321,13 +328,17 @@ const CreateOrder = async () => {
     try {
         const res = await axios.post(
             "/api/order/create",
-            { items: orderedItems.value, shipping_address: auth.user.address },
+            { items: orderedItems.value },
             httpHeaders,
         );
-        console.log(res.data);
-        router.push(`/admin/orders`);
+        orderedItems.value.forEach((item) =>
+            cartStore.RemoveSelectedItem(item.productID),
+        );
+        router.push(`/admin/orders/buyer`);
     } catch (err) {
-        console.log(err);
+        if (err.response.status == 400)
+            toast.value.Show(err.response.data, true);
+        console.log(err.response);
     }
 };
 //#endregion
@@ -352,7 +363,6 @@ watch(
 
 onMounted(async () => {
     const res = await axios.get("/api/user/carts", httpHeaders);
-    // console.log(res.data);
     res.data.forEach((data) => {
         carts.value.push({
             cartsID: data.id,
@@ -362,10 +372,29 @@ onMounted(async () => {
             productPrice: data.product.price,
             productStock: data.product.stock,
             shop_id: data.product.shop_id,
-            amount: data.amount_at_added,
+            amount: data.amount,
             totalPrice: data.product.price * data.amount_at_added,
             selected: false,
         });
     });
+
+    // 讀取store中留存的勾選設定(登出時會清空)
+    carts.value = carts.value.map((product) => ({
+        ...product,
+        selected: cartStore.selectedItemsInCart.includes(product.productID),
+    }));
+
+    const productID = window.history.state.productID;
+    if (productID) {
+        carts.value = carts.value.map(
+            (product) =>
+                product.productID === productID
+                    ? { ...product, selected: true }
+                    : product,
+            cartStore.AddSelectedItem(productID),
+        );
+    }
+
+    InitOrderedItems();
 });
 </script>

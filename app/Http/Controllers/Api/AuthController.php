@@ -64,10 +64,10 @@ class AuthController extends Controller
     {
         $req->validate([
             'email' => 'required|email',
-            'password' => 'required|'
+            'password' => 'required'
         ]);
 
-        // 同時撈user跟role的資料
+        // 拿user資料的同時撈取關聯role的資料
         $user = User::with('roles')->where('email', $req->email)->first();
 
         // 如果找不到使用者(上面$user = null的狀況)以及密碼錯誤則丟錯誤回去

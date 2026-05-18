@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin IdeHelperCart
  */
 class Cart extends Model
 {
-    protected $fillable = ['amount_at_added', 'product_id', 'user_id'];
+    protected $fillable = ['amount', 'product_id', 'user_id'];
 
     public function product()
     {

@@ -13,6 +13,7 @@
 
 namespace App\Models{
 /**
+ * @mixin \Illuminate\Database\Eloquent\Builder
  * @property int $id
  * @property int $user_id
  * @property string $product_id
@@ -30,12 +31,15 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Cart whereProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Cart whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Cart whereUserId($value)
+ * @mixin \Eloquent
  */
-	class Cart extends \Eloquent {}
+	#[\AllowDynamicProperties]
+	class IdeHelperCart {}
 }
 
 namespace App\Models{
 /**
+ * @mixin \Illuminate\Database\Eloquent\Builder
  * @property int $id
  * @property string $name
  * @property int|null $parent_id
@@ -54,22 +58,27 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Category whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Category whereParentId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Category whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
-	class Category extends \Eloquent {}
+	#[\AllowDynamicProperties]
+	class IdeHelperCategory {}
 }
 
 namespace App\Models{
 /**
  * @property int $id
+ * @property string $order_no
+ * @property int $shop_id
+ * @property int $user_id
  * @property int $total_price
- * @property string $status
+ * @property string $shipping_address
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property string $order_no
- * @property int $user_id
- * @property-read \App\Models\Product|null $product
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\SubOrder> $sub_orders
- * @property-read int|null $sub_orders_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\OrderItem> $items
+ * @property-read int|null $items_count
+ * @property-read \App\Models\Shop $shop
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\OrderStatus> $status
+ * @property-read int|null $status_count
  * @property-read \App\Models\User $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order newQuery()
@@ -77,16 +86,67 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereOrderNo($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereShippingAddress($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereShopId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereTotalPrice($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Order whereUserId($value)
+ * @mixin \Eloquent
  */
-	class Order extends \Eloquent {}
+	#[\AllowDynamicProperties]
+	class IdeHelperOrder {}
 }
 
 namespace App\Models{
 /**
+ * @property int $id
+ * @property int $order_id
+ * @property string $product_id
+ * @property int $amount
+ * @property int $total_price
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Order $order
+ * @property-read \App\Models\Product $product
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereAmount($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereOrderId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereProductId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereTotalPrice($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderItem whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperOrderItem {}
+}
+
+namespace App\Models{
+/**
+ * @property int $id
+ * @property int $order_id
+ * @property int $status
+ * @property \Illuminate\Support\Carbon $status_time
+ * @property-read \App\Models\Order $order
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderStatus newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderStatus newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderStatus query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderStatus whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderStatus whereOrderId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderStatus whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|OrderStatus whereStatusTime($value)
+ * @mixin \Eloquent
+ */
+	#[\AllowDynamicProperties]
+	class IdeHelperOrderStatus {}
+}
+
+namespace App\Models{
+/**
+ * @mixin \Illuminate\Database\Eloquent\Builder
  * @property string $id
  * @property int $shop_id
  * @property int|null $category_id
@@ -103,6 +163,8 @@ namespace App\Models{
  * @property-read \App\Models\Category|null $category
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductImage> $images
  * @property-read int|null $images_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\OrderItem> $orderItems
+ * @property-read int|null $order_items_count
  * @property-read \App\Models\Shop $shop
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product newQuery()
@@ -118,12 +180,15 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereStock($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereTitle($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
-	class Product extends \Eloquent {}
+	#[\AllowDynamicProperties]
+	class IdeHelperProduct {}
 }
 
 namespace App\Models{
 /**
+ * @mixin \Illuminate\Database\Eloquent\Builder
  * @property int $id
  * @property string $product_id
  * @property string $path
@@ -142,12 +207,15 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImage whereProductId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImage whereSortOrder($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ProductImage whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
-	class ProductImage extends \Eloquent {}
+	#[\AllowDynamicProperties]
+	class IdeHelperProductImage {}
 }
 
 namespace App\Models{
 /**
+ * @mixin \Illuminate\Database\Eloquent\Builder
  * @property int $id
  * @property string $name
  * @property string|null $display_name
@@ -163,12 +231,15 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Role whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Role whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Role whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
-	class Role extends \Eloquent {}
+	#[\AllowDynamicProperties]
+	class IdeHelperRole {}
 }
 
 namespace App\Models{
 /**
+ * @mixin \Illuminate\Database\Eloquent\Builder
  * @property int $id
  * @property string $name
  * @property string $avatar
@@ -177,6 +248,8 @@ namespace App\Models{
  * @property int $user_id
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Order> $orders
+ * @property-read int|null $orders_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product> $products
  * @property-read int|null $products_count
  * @property-read \App\Models\User $user
@@ -191,41 +264,15 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Shop whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Shop whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Shop whereUserId($value)
+ * @mixin \Eloquent
  */
-	class Shop extends \Eloquent {}
+	#[\AllowDynamicProperties]
+	class IdeHelperShop {}
 }
 
 namespace App\Models{
 /**
- * @property int $id
- * @property string $sub_order_no
- * @property int $order_id
- * @property string $product_id
- * @property int $amount
- * @property int $price
- * @property string $status
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Order $order
- * @property-read \App\Models\Product $product
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SubOrder newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SubOrder newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SubOrder query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SubOrder whereAmount($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SubOrder whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SubOrder whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SubOrder whereOrderId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SubOrder wherePrice($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SubOrder whereProductId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SubOrder whereStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SubOrder whereSubOrderNo($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|SubOrder whereUpdatedAt($value)
- */
-	class SubOrder extends \Eloquent {}
-}
-
-namespace App\Models{
-/**
+ * @mixin \Illuminate\Database\Eloquent\Builder
  * @property int $id
  * @property string $name
  * @property string $nick_name
@@ -258,12 +305,15 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User wherePassword($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User wherePhone($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
-	class User extends \Eloquent implements \Illuminate\Contracts\Auth\MustVerifyEmail {}
+	#[\AllowDynamicProperties]
+	class IdeHelperUser {}
 }
 
 namespace App\Models{
 /**
+ * @mixin \Illuminate\Database\Eloquent\Builder
  * @property int $id
  * @property string $type
  * @property string $key
@@ -281,7 +331,9 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|VerificationCode whereKey($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|VerificationCode whereType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|VerificationCode whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
-	class VerificationCode extends \Eloquent {}
+	#[\AllowDynamicProperties]
+	class IdeHelperVerificationCode {}
 }
 

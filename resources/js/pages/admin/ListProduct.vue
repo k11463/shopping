@@ -273,7 +273,8 @@ const FormatValidation = () => {
     if (productImages.value.length === 0)
         errorMessages.images = "請至少上傳一張圖片";
     if (!productForm.title) errorMessages.title = "請輸入商品名稱";
-    if (!productForm.price) errorMessages.price = "請輸入商品售價";
+    if (!productForm.price)
+        errorMessages.price = "請輸入商品售價或請檢查商品售價格式是否為數字";
     if (!productForm.stock) errorMessages.stock = "請輸入商品庫存";
     if (!productForm.category_id) errorMessages.category_id = "請選擇商品分類";
     if (productForm.description === "<p><br></p>" || !productForm.description)
@@ -438,13 +439,12 @@ const HandleCreateProduct = async () => {
         });
         isSuccessModalOpen.value = true;
     } catch (err) {
-        toast.value.Show(
-            Object.values(err.response.data.errors)
-                .flat()
-                .map((msg) => msg.replace("。", ""))
-                .join("、"),
-            true,
-        );
+        if (err.response.status === 403 || err.response.status === 400) {
+            toast.value.Show(err.response.data, true);
+        }
+        if (err.response.status === 422) {
+            toast.value.Show(err.response.data.message.split("。")[0], true);
+        }
     }
 };
 //#endregion

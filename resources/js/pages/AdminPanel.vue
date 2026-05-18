@@ -95,16 +95,19 @@ const menuItems = reactive([
         name: "profile",
         displayName: "個人資料",
         subMenus: [{ displayName: "編輯基本資料", link: "profile" }],
-        roles: ["buyer", "seller", "admin"],
+        roles: ["buyer", "seller"],
     },
     {
         name: "buyer",
         displayName: "買家中心",
         subMenus: [
-            { displayName: "全部訂單", link: "orders" },
             { displayName: "購物車", link: "user/cart" },
-            { displayName: "待付款", link: "#" },
-            { displayName: "已出貨", link: "#" },
+            { displayName: "收貨地址管理", link: "buyer/shipping_address" },
+            { displayName: "全部訂單", link: "orders/buyer" },
+            { displayName: "待付款訂單", link: "orders/buyer/1" },
+            { displayName: "已出貨訂單", link: "orders/buyer/3" },
+            { displayName: "待完成訂單", link: "orders/buyer/5" },
+            { displayName: "已完成訂單", link: "orders/buyer/6" },
         ],
         roles: ["buyer"],
     },
@@ -115,19 +118,29 @@ const menuItems = reactive([
             { displayName: "編輯商場資料", link: "shop/profile" },
             { displayName: "商品刊登", link: "product/create" },
             { displayName: "商品管理", link: "product/management" },
-            { displayName: "全部訂單", link: "#" },
-            { displayName: "待出貨", link: "#" },
+            { displayName: "全部訂單", link: "orders/seller" },
+            { displayName: "待出貨訂單", link: "orders/seller/2" },
+            { displayName: "已完成訂單", link: "orders/seller/6" },
         ],
         roles: ["seller"],
+    },
+    {
+        name: "TagManagement",
+        displayName: "管理標籤",
+        subMenus: [
+            { displayName: "新增商品標籤", link: "#" },
+            { displayName: "修改商品標籤", link: "#" },
+            { displayName: "刪除商品標籤", link: "#" },
+        ],
+        roles: ["supervisor"],
     },
 ]);
 
 const activeMenu = ref("profile"); // 預設展開個人資料
 const ToggleMenu = (menuName) => {
-    if (activeMenu.value === menuName) {
-        activeMenu.value = "";
-    } else {
+    if (activeMenu.value !== menuName) {
         activeMenu.value = menuName;
+        localStorage.setItem("menuKey", menuName);
     }
 };
 
@@ -135,7 +148,6 @@ const HasRole = () => {
     const has = auth.user?.roles?.some((roleA) =>
         menuItems.some((roleB) => roleB.name === roleA.name),
     );
-    // console.log(has);
 };
 
 watch(
@@ -151,15 +163,8 @@ onMounted(() => {
 });
 
 const SwitchToCorrectMenu = () => {
-    const path = route.path.split("admin/")[1];
-    menuItems.forEach((menu) => {
-        menu.subMenus.forEach((sub) => {
-            if (sub.link === path) {
-                activeMenu.value = menu.name;
-                return;
-            }
-        });
-    });
+    if (localStorage.getItem("menuKey"))
+        activeMenu.value = localStorage.getItem("menuKey");
 };
 </script>
 

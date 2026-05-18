@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin IdeHelperCategory
  */
 class Category extends Model
 {
@@ -24,7 +25,7 @@ class Category extends Model
     // 可以一次撈到所有的子層級
     public function childrens()
     {
-        return $this->children()->with('childrens');
+        return $this->children()->with('childrens')->orderBy('sort_order', 'asc');
     }
 
     public function parent()

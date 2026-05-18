@@ -66,7 +66,10 @@ return [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
         ],
-
+        'supervisors' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Supervisor::class,
+        ],
         // 'users' => [
         //     'driver' => 'database',
         //     'table' => 'users',

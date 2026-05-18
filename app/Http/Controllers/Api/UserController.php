@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 use App\Models\VerificationCode;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-
-use function PHPUnit\Framework\isNull;
 use function Symfony\Component\Clock\now;
 
 class UserController extends Controller
@@ -70,7 +68,7 @@ class UserController extends Controller
     {
         $rules = [
             'nick_name' => 'max:8',
-            'name' => 'max:5',
+            'name' => [ 'required', 'min:2', 'max:5', 'regex:/^[\x{4e00}-\x{9fa5}]+$/u'],
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
         ];
 

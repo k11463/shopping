@@ -43,8 +43,8 @@
     </div>
 </template>
 
-<script setup>
-import { defineEmits, defineProps, ref } from "vue";
+<script setup lang="ts">
+import { ref } from "vue";
 import { onClickOutside } from "@vueuse/core";
 
 const props = defineProps({
@@ -61,7 +61,8 @@ const props = defineProps({
         default: "",
     },
 });
-const emit = defineEmits(["update:open", "confirm", "close"]);
+
+const emit = defineEmits(["update:open", "confirm"]);
 
 const HandleClose = () => {
     emit("update:open", false);

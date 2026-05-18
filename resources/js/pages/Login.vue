@@ -134,12 +134,6 @@ const NullCheck = () => {
 
     return true;
 };
-
-onMounted(() => {
-    if (auth.token !== null) {
-        router.push("/");
-    }
-});
 </script>
 
 <style scoped>

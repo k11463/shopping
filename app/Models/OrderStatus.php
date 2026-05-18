@@ -4,13 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @mixin IdeHelperOrderStatus
+ */
 class OrderStatus extends Model
 {
     // 關閉自動維護 created_at, updated_at
     public $timestamps = false;
 
     protected $fillable = [
-        'order_id', 'status'
+        'status'
     ];
 
     // 時間格式自動轉型

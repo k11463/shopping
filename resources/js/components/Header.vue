@@ -70,7 +70,11 @@
                         <div class="flex items-center gap-1">
                             <span
                                 class="font-medium tracking-wide max-w-[50px] sm:max-w-none truncate"
-                                >{{ auth.user?.nick_name }}</span
+                                >{{
+                                    auth.is_admin
+                                        ? auth.user?.name
+                                        : auth.user?.nick_name
+                                }}</span
                             >
                             <span
                                 class="w-0 h-0 border-l-[3px] sm:border-l-[4px] border-l-transparent border-r-[3px] sm:border-r-[4px] border-r-transparent border-t-[3px] sm:border-t-[4px] transition-transform duration-300"
@@ -89,11 +93,20 @@
                             class="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-28 bg-white border border-gray-200 shadow-xl rounded-sm z-[110] py-1"
                         >
                             <router-link
+                                v-show="!auth.is_admin"
                                 to="/admin/profile"
                                 class="flex items-center px-4 py-2.5 text-gray-600 hover:bg-red-50 hover:text-[#bf0000] justify-center"
                                 @click="isMenuOpen = false"
                             >
                                 會員中心
+                            </router-link>
+                            <router-link
+                                v-show="auth.is_admin"
+                                to="/supervisor/dashboard"
+                                class="flex items-center px-4 py-2.5 text-gray-600 hover:bg-red-50 hover:text-[#bf0000] justify-center"
+                                @click="isMenuOpen = false"
+                            >
+                                管理頁面
                             </router-link>
                             <button
                                 @click="HandleLogout"
@@ -189,8 +202,10 @@ import { useSearchStore } from "../store/search";
 import { ref, onMounted, onUnmounted, watch, computed } from "vue";
 import SiteName from "./SiteName.vue";
 import { AuthStore } from "../store/auth";
+import { useRoute } from "vue-router";
 
 const auth = AuthStore();
+const route = useRoute();
 
 const isMobileSearchOpen = ref(false);
 
@@ -227,7 +242,10 @@ watch(
     async (newToken) => {
         if (newToken && !auth.user) {
             try {
-                await auth.FetchUser();
+                if (auth.is_admin) await auth.FetchSupervisor();
+                else await auth.FetchUser();
+
+                // console.log(auth.user.name);
             } catch (err) {
                 console.error("自動抓取用戶資料失敗:", err);
             }
@@ -245,6 +263,13 @@ onUnmounted(() => {
     // 解除監聽
     document.removeEventListener("click", HandleOutsideClick);
 });
+
+watch(
+    () => route.path,
+    () => {
+        isMenuOpen.value = false;
+    },
+);
 </script>
 
 <style scoped>

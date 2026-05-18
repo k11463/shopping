@@ -235,47 +235,6 @@
             </div>
         </div>
 
-        <!-- <Transition
-            enter-active-class="transition duration-200 ease-out"
-            enter-from-class="transform scale-95 opacity-0"
-            enter-to-class="transform scale-100 opacity-100"
-            leave-active-class="transition duration-150 ease-in"
-            leave-from-class="transform scale-100 opacity-100"
-            leave-to-class="transform scale-95 opacity-0"
-        >
-            <div
-                v-if="showDeleteModal"
-                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-            >
-                <div
-                    class="bg-white p-6 md:p-8 max-w-sm w-full rounded-sm shadow-xl border border-gray-100"
-                >
-                    <h3 class="text-lg font-bold text-gray-800 mb-2">
-                        確認刪除
-                    </h3>
-                    <p class="text-sm text-gray-500 mb-8">
-                        您確定要移除這項商品嗎？此動作將無法復原。
-                    </p>
-                    <div
-                        class="flex flex-col-reverse md:flex-row justify-end gap-3"
-                    >
-                        <button
-                            @click="CancelDelete"
-                            class="w-full md:w-auto px-5 py-2 text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors cursor-pointer"
-                        >
-                            取消
-                        </button>
-                        <button
-                            @click="HandleDeleteProduct"
-                            class="w-full md:w-auto bg-[#BF0000] text-white px-6 py-2 rounded-sm text-sm font-bold hover:bg-[#990000] transition-all active:scale-95 cursor-pointer"
-                        >
-                            確認刪除
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </Transition> -->
-
         <ConfirmModel
             v-model:open="modalConfigs.open"
             :title="modalConfigs.title"

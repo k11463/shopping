@@ -8,9 +8,13 @@ axios.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response && error.response.status === 401) {
-            const auth = AuthStore();
-            auth.Logout();
-            router.push("/login");
+            // 關鍵檢查：Sanctum 預設的錯誤訊息通常是 "Unauthenticated."
+            const errorMessage = error.response.data.message;
+            if (errorMessage === "Unauthenticated.") {
+                const auth = AuthStore();
+                auth.Logout();
+                router.push("/login");
+            }
         }
         return Promise.reject(error);
     },

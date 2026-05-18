@@ -19,11 +19,26 @@ class CartController extends Controller
 
     public function CheckProductInCart(Request $req)
     {
-        $exist = Cart::where('user_id', $req->user()->id)->where('product_id', $req->productID)->exists();
+        $cartItem = Cart::where('user_id', $req->user()->id)->where('product_id', $req->productID)->first();
 
-        if ($exist) return response()->json("購物車已有此商品", 422);
+        if ($cartItem) return response()->json(['msg' => "購物車已有此商品", 'data' => $cartItem], 422);
 
         return response()->json("購物車沒有此商品，可增加");
+    }
+
+    public function UpdateProductAmountInCart(Request $req)
+    {
+        $cartItem = Cart::where('user_id', $req->user()->id)->where('product_id', $req->productID)->first();
+        if (!$cartItem) {
+            return response()->json("找不到該購物車項目", 404);
+        }
+        if ($cartItem->amount > $cartItem->product->stock){
+            return response()->json("購買數量不可超過商品庫存", 404);
+        }
+        $cartItem->update([
+            'amount' => $req->amount
+        ]);
+         return response()->json("更新數量成功", 200);
     }
 
     public function AddProductToCart(Request $req)
@@ -44,7 +59,7 @@ class CartController extends Controller
                     [
                         'user_id' => $user->id,
                         'product_id' => $productID,
-                        'amount_at_added' => $amount
+                        'amount' => $amount
                     ],
                 );
 

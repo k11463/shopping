@@ -9,6 +9,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 /**
  * @mixin \Illuminate\Database\Eloquent\Builder
+ * @mixin IdeHelperUser
  */
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -26,7 +27,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $hidden = [
         'password',
-        'remember_token'
+        // 'remember_token'
     ];
 
     protected function casts(): array
@@ -52,5 +53,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function carts()
     {
         return $this->hasMany(Cart::class);
+    }
+
+    public function shipping_address()
+    {
+        return $this->hasMany(UserShippingAddress::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(OrderComment::class);
     }
 }

@@ -7,6 +7,15 @@ import Header from "./components/Header.vue";
 import ElementPlus from "element-plus";
 import "element-plus/dist/index.css";
 
+// FontAwsome
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+// 引入星星圖標
+import { faStar as fasStar } from "@fortawesome/free-solid-svg-icons";
+import { faStar as farStar } from "@fortawesome/free-regular-svg-icons";
+// 將圖標加入圖庫
+library.add(fasStar, farStar);
+
 const app = createApp({
     data() {
         return {
@@ -21,15 +30,10 @@ app.use(pinia);
 app.use(router);
 app.use(ElementPlus);
 
+// 註冊全域組件
 app.component("navbar-header", Header);
+app.component("font-awesome-icon", FontAwesomeIcon);
 
 app.config.globalProperties.$siteName = import.meta.env.VITE_APP_NAME; // 將網站名稱設定全域變數
-
-// // 這裡要傳入 pinia，因為此時 app 還沒 mount
-// const authStore = AuthStore(pinia);
-// // 只要token存在就去抓user資料
-// if (authStore.token) {
-//     authStore.FetchUser();
-// }
 
 app.mount("#app");

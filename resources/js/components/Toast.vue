@@ -65,7 +65,7 @@ const content = ref("");
 const isError = ref(false);
 let timer = null;
 
-const Show = (showedContent, isErrorMsg = false) => {
+const Show = (showedContent, isErrorMsg = false, time = 2000) => {
     if (timer) clearTimeout(timer);
 
     content.value = showedContent;
@@ -75,7 +75,7 @@ const Show = (showedContent, isErrorMsg = false) => {
     timer = setTimeout(() => {
         show.value = false;
         content.value = "";
-    }, 1500);
+    }, time);
 };
 
 defineExpose({
